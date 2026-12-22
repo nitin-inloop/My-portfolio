@@ -84,8 +84,9 @@ export default function OnekoCat({
   const catStateRef = useRef({
     nekoPosX: initialX,
     nekoPosY: initialY,
-    mousePosX: 0,
-    mousePosY: 0,
+    // stay put until the pointer first moves
+    mousePosX: initialX - targetOffsetX,
+    mousePosY: initialY - targetOffsetY,
     frameCount: 0,
     idleTime: 0,
     idleAnimation: null,
@@ -279,8 +280,8 @@ export default function OnekoCat({
         const parsed = JSON.parse(savedNeko);
         catStateRef.current.nekoPosX = parsed.nekoPosX || initialX;
         catStateRef.current.nekoPosY = parsed.nekoPosY || initialY;
-        catStateRef.current.mousePosX = parsed.mousePosX || 0;
-        catStateRef.current.mousePosY = parsed.mousePosY || 0;
+        catStateRef.current.mousePosX = parsed.mousePosX || initialX;
+        catStateRef.current.mousePosY = parsed.mousePosY || initialY;
         catStateRef.current.frameCount = parsed.frameCount || 0;
         catStateRef.current.idleTime = parsed.idleTime || 0;
         catStateRef.current.idleAnimation = parsed.idleAnimation || null;

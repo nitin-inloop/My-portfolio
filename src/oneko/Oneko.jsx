@@ -49,7 +49,12 @@ export default function Oneko() {
 
   return (
     <>
-      <OnekoCat enabled={isEnabled} catImage="/oneko/oneko.gif" />
+      <OnekoCat
+        enabled={isEnabled}
+        catImage="/oneko/oneko.gif"
+        initialX={window.innerWidth - 84}
+        initialY={window.innerHeight - 32}
+      />
       <OnekoCat
         enabled={isEnabled}
         catImage="/oneko/dog.gif"

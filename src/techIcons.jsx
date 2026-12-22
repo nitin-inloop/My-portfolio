@@ -54,9 +54,9 @@ export function TechRow({ keys }) {
         const t = TECH[k];
         if (!t) return null;
         return (
-          <span className="tech" key={k} style={{ "--brand": t.color }} title={t.name}>
+          <span className="tech" key={k}>
             <t.Icon aria-hidden="true" />
-            <i className="sr-only">{t.name}</i>
+            <i>{t.name}</i>
           </span>
         );
       })}

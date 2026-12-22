@@ -15,10 +15,10 @@ const GRID = [
 ];
 
 const COLORS = {
-  B: "#2ea043", // body
-  D: "#1a6b2c", // shade / mouth / antenna
-  W: "#56d4dd", // eyes / antenna tips
-  L: "#46e05f", // cheek glow
+  B: "var(--ink)", // body
+  D: "var(--bot-shade)", // shade / mouth / antenna
+  W: "var(--blue)", // eyes / antenna tips
+  L: "var(--bot-shade)", // cheeks
 };
 
 export default function Mascot() {
@@ -26,7 +26,7 @@ export default function Mascot() {
   GRID.forEach((row, y) => {
     [...row].forEach((ch, x) => {
       if (ch !== ".") {
-        pixels.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={COLORS[ch]} />);
+        pixels.push(<rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" style={{ fill: COLORS[ch] }} />);
       }
     });
   });

@@ -1,90 +1,76 @@
-import { useState } from "react";
-import { FaGithub, FaArrowRight } from "react-icons/fa6";
-import { TechRow } from "./techIcons.jsx";
+import { useRef, useState } from "react";
 import { projects, profile } from "./data.js";
 
-const INITIAL = 6;
+const BIG = 2;
+const CARDS = 5;
+const ext = { target: "_blank", rel: "noopener noreferrer" };
+const small = (src) => src.replace(".webp", "-sm.webp");
 
-function Card({ p }) {
-  const [active, setActive] = useState(false);
-
+function Links({ p }) {
   return (
-    <article
-      className={`card ${active ? "is-active" : ""}`}
-      onClick={(e) => {
-        if (e.target.closest("a")) return;
-        setActive((prev) => !prev);
-      }}
-      tabIndex={0}
-      role="region"
-      aria-label={p.name}
-    >
-      {/* full screenshot on top; a blurred copy of the same image fills the rest of the card */}
-      <div className="card-shot">
-        <img className="card-shot-fill" src={p.img} alt="" aria-hidden="true" loading="lazy" decoding="async" />
-        <img className="card-shot-img" src={p.img} alt={`${p.name} screenshot`} loading="lazy" decoding="async" />
-      </div>
-
-      <div className="card-overlay">
-        <div className="card-info">
-          <h3>{p.name}</h3>
-          <div className="card-tags">
-            {p.tags && p.tags.slice(0, 2).map((tag, i) => (
-              <span key={i} className="chip">{tag}</span>
-            ))}
-          </div>
-        </div>
-
-        <div className="card-hover">
-          <div className="card-hover-inner">
-            <p className="card-desc-text">{p.desc}</p>
-            <div className="card-foot">
-              <TechRow keys={p.stack} />
-              <div className="card-links">
-                {p.repo && (
-                  <a href={p.repo} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                    <FaGithub aria-hidden="true" /> Code
-                  </a>
-                )}
-                {p.live && (
-                  <a href={p.live} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
-                    View <FaArrowRight aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </article>
+    <span className="links">
+      {p.live && <a href={p.live} {...ext} aria-label={`Visit ${p.name}`}>Visit</a>}
+      {p.repo && <a href={p.repo} {...ext} aria-label={`${p.name} source code`}>Code</a>}
+    </span>
   );
 }
 
-export default function Work() {
-  const [all, setAll] = useState(false);
-  const shown = all ? projects : projects.slice(0, INITIAL);
-  const rest = projects.length - INITIAL;
+function Card({ p, big, onOpen }) {
+  return (
+    <li className={big ? "card big" : "card"}>
+      <button type="button" className="shot" onClick={() => onOpen(p)} aria-label={`${p.name}, read more`}>
+        <img src={p.img} alt="" width="1800" height="910" loading={big ? "eager" : "lazy"} decoding="async" />
+      </button>
+      <div className="card-text">
+        <h3>{p.name}</h3>
+        <Links p={p} />
+        <p>{p.line}</p>
+      </div>
+    </li>
+  );
+}
+
+export default function Work({ onOpen }) {
+  const cards = projects.slice(0, CARDS);
+  const rest = projects.slice(CARDS);
+  const peek = useRef(null);
+  const [over, setOver] = useState(null);
+
+  // the screenshot follows the pointer over the list; touch and keyboard users open the row instead
+  const follow = (e) => {
+    const el = peek.current;
+    if (e.pointerType !== "mouse" || !el) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    el.style.transform = `translate3d(${Math.min(e.clientX - r.left + 28, r.width - 340)}px, ${e.clientY - r.top - 86}px, 0)`;
+  };
 
   return (
-    <section className="sec" id="work">
+    <section className="work" id="work">
       <div className="sec-head">
-        <h2>Selected work</h2>
-        <a className="sec-link" href={profile.github} target="_blank" rel="noopener noreferrer">
-          All repos ↗
-        </a>
+        <h2>Work</h2>
+        <a href={profile.github} {...ext}>All repositories</a>
       </div>
 
-      <div className="work-grid">
-        {shown.map((p) => (
-          <Card key={p.name} p={p} />
-        ))}
-      </div>
+      <ul className="cards">
+        {cards.map((p, i) => <Card key={p.name} p={p} big={i < BIG} onOpen={onOpen} />)}
+      </ul>
 
-      {rest > 0 && (
-        <button className="more" onClick={() => setAll((v) => !v)}>
-          {all ? "Show less" : `+ ${rest} more projects`} <span aria-hidden="true">{all ? "↑" : "→"}</span>
-        </button>
-      )}
+      <div className="index" onPointerMove={follow} onPointerLeave={() => setOver(null)}>
+        <ul>
+          {rest.map((p) => (
+            <li key={p.name} onPointerEnter={(e) => e.pointerType === "mouse" && setOver(p)}>
+              <button type="button" onClick={() => onOpen(p)}>
+                <strong>{p.name}</strong>
+                <span>{p.line}</span>
+              </button>
+              <Links p={p} />
+            </li>
+          ))}
+        </ul>
+        <div className={over ? "peek on" : "peek"} ref={peek} aria-hidden="true">
+          {rest.map((p) => <img key={p.name} src={small(p.img)} alt="" loading="lazy" className={over === p ? "on" : ""} />)}
+        </div>
+      </div>
     </section>
   );
 }
