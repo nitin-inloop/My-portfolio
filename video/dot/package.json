@@ -1,0 +1,7 @@
+{
+  "name": "the-dot-film",
+  "private": true,
+  "type": "module",
+  "description": "The second film of the portfolio: one take, one ball, a contact on every beat.",
+  "dependencies": { "three": "^0.188.0" }
+}

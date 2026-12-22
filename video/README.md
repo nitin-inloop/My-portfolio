@@ -20,3 +20,16 @@ Everything is a function of `t` in seconds, where 0 is the opening of the eye, a
 `heavenly` (first film) and `cool` (film with the voice) are cut the same way to two songs supplied by the owner of the site, slowed from 130 and raised from 115.82 beats a minute to the film's 120. Those recordings are not in the repository either: `songs/heavenly.mp3`, `songs/cool.mp3`.
 
 `cool-novoice` is `cool` without the narrator: 37 seconds, from the eye on, with 2.4 seconds more at the end (`hold` in `src/cues.json`) while the song fades out. Its picture is cut from `python3 render.py master`, which writes the 4:5 film with that longer end, close to lossless, so that small files can be made from it: frames 0 to 2399 with the voice, 324 to 2543 without.
+
+## The dot
+
+A second film, in `dot/`: the dot of the first i in Nitin jumps off its letter and the whole film is one take that follows it, with something under it on every beat, until it lands as the dot in nitin.vision. It has nothing to do with Remotion: `world.js` places everything and moves the camera as a function of the beat, `engine.js` draws a frame as the sum of twelve moments with three.js, `shoot.mjs` takes the frames and `sound.py` cuts a song to the picture and gives every contact its sound. Because it counts beats, each song runs at its own speed: 76 beats are 35.1 seconds at 130 (`heavenly`, by day) and 39.4 at 115.82 (`cool`, by night).
+
+```
+cd dot && npm install                                                      # three.js; shoot.mjs also needs Playwright
+node shoot.mjs --look day --out sheet --scale .4 --samples 4 --at 0,16,34  # single beats, small
+node shoot.mjs --look day --bpm 130 --out day --hits contacts.json         # every frame that is not there yet; --from and --to share the work
+python3 sound.py heavenly contacts.json heavenly.wav                       # or: cool; the songs belong in ../songs
+```
+
+`glyphs.json` holds the outlines of the letters that stand as solids; `glyphs.py` takes them out of the font.

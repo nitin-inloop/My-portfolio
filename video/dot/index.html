@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>The dot</title><style>body{margin:0;background:#333}</style><canvas id="c"></canvas>
+<script type="module">
+import { Studio, THREE } from "./engine.js"; import { make } from "./world.js"; import { projects } from "../../src/data.js";
+const q = new URLSearchParams(location.search); const canvas = document.getElementById("c");
+await new FontFace("Albert", "url(../public/albert-sans.woff2)", { weight: "100 900" }).load().then((f) => document.fonts.add(f));
+const glyphs = await (await fetch("glyphs.json")).json(); const img = {};
+await Promise.all([...projects.map((p) => p.img), ...["logorhythms", "zappian-arrow", "haronindia", "gssoc26", "flyrank-ai", "entoplearning", "sacoist"].map((n) => `/experience/${n}.webp`), ...["nasa", "harvard", "openai"].map((n) => `/dust/${n}.webp`), "/achievements/open ai.jpg", "/achievements/hpair.jpg"].map(async (u) => { const i = new Image(); i.src = "../../public" + u; await i.decode(); img[u] = i; }));
+const studio = new Studio(canvas, { samples: +(q.get("samples") ?? 12), scale: +(q.get("scale") ?? 1) }); const world = make(q.get("look") ?? "day", glyphs, img); studio.cam.layers.enable(1);
+window.shoot = (beat, shutter, seed) => { const t = performance.now(); studio.shoot(world, beat, shutter, seed); const g = studio.r.getContext(); g.finish(); return performance.now() - t; };
+window.save = async (name) => { const b = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.96)); await fetch("/save/" + name, { method: "POST", body: b }); };
+window.hits = () => world.hits.map((h) => ({ b: h.b, kind: h.kind, s: h.s, note: h.note ?? null, x: h.p.x })); window.look = (b) => { const p = world.pose(b), c = studio.cam; c.clearViewOffset(); c.fov = p.fov; c.position.copy(p.eye); c.up.set(Math.sin(p.roll), Math.cos(p.roll), 0); c.lookAt(p.at); c.updateProjectionMatrix(); c.updateMatrixWorld(); const n = world.where(b).project(c), f = p.at.clone().sub(p.eye).normalize(); return [b, n.x, n.y, p.eye.x, p.eye.y, p.eye.z, f.x, f.y, f.z, n.z]; };
+window.ready = true;
+</script>
