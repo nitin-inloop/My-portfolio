@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Jump</title><style>body{margin:0;background:#333}</style><canvas id="c"></canvas><script type="module">
+import { Stage } from "./stage.js"; import { make } from "./film.js"; const q = new URLSearchParams(location.search), canvas = document.getElementById("c");
+document.fonts.add(await new FontFace("Albert Sans", "url(/video/public/albert-sans.woff2)", { weight: "100 900" }).load());
+window.addEventListener("unhandledrejection", (e) => console.error("rejected:", e.reason?.stack ?? e.reason));
+const stage = new Stage(canvas, q.get("look") === "night", +(q.get("scale") ?? 1)), film = await make(stage), least = +(q.get("samples") ?? 8);
+window.shoot = async (b, s, name) => { if (film.bring) await film.bring(b, s); const n = stage.shoot(film, b, s, least, Math.round(b * 97)); const f = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.96)); await fetch("/save/" + name, { method: "POST", body: f }); return n; }; window.ready = true;
+</script>

@@ -46,3 +46,16 @@ node shoot.mjs --look day --out sheet --samples 4 --at 0.2,9,45                 
 for k in 0 1 2 3; do node shoot.mjs --look night --bpm 115.82 --out night --samples 10 --pages 1 --part $k/4 & done; wait   # every frame that is not there yet
 python3 sound.py cool cool.wav                                                    # or: heavenly, with --look day --bpm 130
 ```
+
+## Jump
+
+A fourth film, in `jump/`. The little man who walks in the eye of the site sees you, jumps out and dances jumpstyle, and whatever he lands on is the portfolio: the letters of the name, a tower of the twelve projects, the names of the places Nitin worked at, a wave, ten and then nineteen of himself, the prizes, a phone with the site as his treadmill. At the end the camera leaves the eye again, and it closes.
+
+`man.js` is the man: a skeleton whose poses are lists of angles, the steps of the dance, walking and running, all functions of the beat, with the standing foot always on the ground. `stage.js` is the place: three.js, flat colours, solid letters (`glyphs.js`, made from the site's typeface by `glyphs.py`), men made of cones, the ribbons their hands and feet leave, and a frame as the mean of many looks. `film.js` holds the scenes. three.js comes from `dot/`, the pictures from `public/`, the photograph of the site from `cursors/`.
+
+```
+cd dot && npm ci && cd ../jump
+node shoot.mjs --look day --out sheet --samples 3 --scale 0.4 --at 7,9,53         # single beats
+for k in 0 1 2 3; do node shoot.mjs --look night --bpm 115.82 --out night --samples 8 --pages 1 --part $k/4 & done; wait   # every frame that is not there yet
+python3 sound.py cool cool.wav                                                    # or: heavenly, with --look day --bpm 130
+```
