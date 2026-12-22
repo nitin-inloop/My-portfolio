@@ -1,10 +1,10 @@
 #!/bin/sh
-# Rebuild one film:  sh films/build.sh verbs|verbs-sm
+# Rebuild one film:  sh films/build.sh plates|plates-sm
 # Four processes draw a quarter each; needs python3 with numpy, scipy, opencv-python and Pillow, plus ffmpeg.
 # A film that is already online needs a new name when it changes: browsers keep the old one for 30 days.
 set -e
 cd "$(dirname "$0")"; n=$1; P=../public/films; mkdir -p out; py=${PY:-python3}
-k=wide; size=1728:558; still=49 crf=30; [ "$n" = verbs-sm ] && k=tall size=780:476 still=42 crf=32
+k=wide; size=1728:558; still=49 crf=30; [ "$n" = plates-sm ] && k=tall size=780:476 still=42 crf=32
 for q in 0 1 2 3; do $py hero.py $k part $q & done; wait
 for q in 0 1 2 3; do echo "file '$n.$q.mkv'"; done > out/$n.txt
 ffmpeg -v error -y -f concat -safe 0 -i out/$n.txt -c copy out/$n.mkv
