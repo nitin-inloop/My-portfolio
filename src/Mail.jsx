@@ -1,5 +1,7 @@
-import FoldSend from "./reactbits/FoldSend.jsx";
+import later from "./later.jsx";
 import { profile } from "./data.js";
+
+const FoldSend = later(() => import("./reactbits/FoldSend.jsx"));
 
 async function copy(text) {
   try {

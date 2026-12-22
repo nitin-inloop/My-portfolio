@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FiArrowUpRight } from "react-icons/fi";
-import { useMedia, usePlaying, useStep } from "./Film.jsx";
+import { isPlaying, useMedia, useStep } from "./Film.jsx";
 import { TECH } from "./techIcons.jsx";
 import { groups } from "./data.js";
 
@@ -26,9 +26,9 @@ export default function Shelf({ projects, shown, front, onFront, onOpen, small, 
   const books = useRef({});
   const start = useRef(null);
   const intent = useRef(0);
-  const playing = usePlaying();
   const wide = useMedia("(min-width: 721px)");
-  const [set, setSet] = useState(!playing);
+  const [set, setSet] = useState(true);
+  const [near, setNear] = useState(false);
   const [auto, setAuto] = useState(true);
   const [over, setOver] = useState(false);
   const beat = useStep(240, 4);
@@ -36,7 +36,16 @@ export default function Shelf({ projects, shown, front, onFront, onOpen, small, 
   const list = all.filter((p) => shown.includes(p));
   const spines = WIDE.slice(0, all.length).reduce((a, b) => a + b, 0);
 
-  /* On first sight the books are put on the shelf, one after another. */
+  /* A shelf that is still further down is cleared, and every other cover waits
+     until it comes into view. */
+  useEffect(() => {
+    if (isPlaying() && !calm() && root.current.getBoundingClientRect().top > window.innerHeight) setSet(false);
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setNear(true); } });
+    io.observe(root.current);
+    return () => io.disconnect();
+  }, []);
+
+  /* On first sight the books are put on it, one after another. */
   useEffect(() => {
     if (set) return undefined;
     const io = new IntersectionObserver(([e]) => {
@@ -101,7 +110,7 @@ export default function Shelf({ projects, shown, front, onFront, onOpen, small, 
                 <span className="spine"><span>{p.name}</span>{Mark && <Mark aria-hidden="true" />}</span>
                 <span className="cover">
                   <span className="cover-in">
-                    <img src={small(p.img)} srcSet={`${small(p.img)} 640w, ${p.img} 1800w`} sizes="(max-width: 720px) 92vw, 540px" alt="" loading="lazy" draggable="false" style={morph === p.slug ? { viewTransitionName: "shot" } : undefined} />
+                    <img {...((on || near) && { src: small(p.img), srcSet: `${small(p.img)} 640w, ${p.img.replace(".webp", "-md.webp")} 1080w`, sizes: "(max-width: 720px) calc(100vw - 48px), 540px" })} alt="" width="640" height="326" loading="lazy" draggable="false" style={morph === p.slug ? { viewTransitionName: "shot" } : undefined} />
                     <span className="plate"><span><strong>{p.name}</strong><span>{p.line}</span></span><FiArrowUpRight aria-hidden="true" /></span>
                   </span>
                 </span>

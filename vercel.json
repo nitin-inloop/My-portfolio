@@ -1,0 +1,5 @@
+{
+  "headers": [
+    { "source": "/(achievements|art|dust|experience|films|oneko|projects)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000" }] }
+  ]
+}

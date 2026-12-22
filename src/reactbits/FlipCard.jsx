@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
+  LazyMotion,
   animate,
-  motion,
+  domAnimation,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useSpring,
   useTransform
 } from 'motion/react';
+import * as m from 'motion/react-m';
 
 import './FlipCard.css';
 
@@ -19,6 +21,7 @@ const LIFT_SPRING = { stiffness: 320, damping: 26 };
 const FLING = 0.16;
 const HISTORY_MS = 90;
 
+const size = v => (typeof v === 'number' ? `${v}px` : v);
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const snap = deg => Math.round(deg / 180) * 180;
 const isBack = deg => Math.abs(Math.round(deg / 180)) % 2 === 1;
@@ -210,6 +213,7 @@ export default function FlipCard({
   };
 
   return (
+    <LazyMotion features={domAnimation}>
     <div
       ref={rootRef}
       role="button"
@@ -238,8 +242,8 @@ export default function FlipCard({
       onClick={onClick}
       onDragStart={e => e.preventDefault()}
       style={{
-        '--fc-w': `${width}px`,
-        '--fc-h': `${height}px`,
+        '--fc-w': size(width),
+        '--fc-h': size(height),
         '--fc-radius': `${radius}px`,
         '--fc-bg': background,
         '--fc-ink': color,
@@ -249,13 +253,13 @@ export default function FlipCard({
       }}
     >
       {shadow ? (
-        <motion.span
+        <m.span
           className="flip-card__shadow"
           aria-hidden="true"
           style={axis === 'x' ? { scaleY: spread, opacity: shade } : { scaleX: spread, opacity: shade }}
         />
       ) : null}
-      <motion.div className="flip-card__rotor" style={reduce ? undefined : rotorStyle}>
+      <m.div className="flip-card__rotor" style={reduce ? undefined : rotorStyle}>
         <div className="flip-card__face flip-card__face--front" aria-hidden={shown} inert={shown ? "" : undefined}>
           {front}
           {glare ? <span className="flip-card__glare" aria-hidden="true" /> : null}
@@ -264,7 +268,8 @@ export default function FlipCard({
           {back}
           {glare ? <span className="flip-card__glare" aria-hidden="true" /> : null}
         </div>
-      </motion.div>
+      </m.div>
     </div>
+    </LazyMotion>
   );
 }

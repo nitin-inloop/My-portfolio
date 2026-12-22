@@ -34,7 +34,7 @@ class Neuron:
         base=base+(WHITE-base)*np.clip(glow*1.2,0,.75)
         return base*(1-s.a[...,None])+ink*s.a[...,None]
 class Hands:
-    def __init__(s,w,h):
+    def __init__(s,w,h,size=.80):
         im=cv2.imread(S+'hands.webp').astype(np.float32)/255; H,W=im.shape[:2]; s.w,s.h=w,h
         c=W/1500
         def cut(x0,y0,x1,y1,f):
@@ -44,7 +44,7 @@ class Hands:
                 if edge: m*=ease(v/(edge*c))
             return o*m[...,None]
         s.L=cut(0,30,560,470,(0,40,40,60)); s.R=cut(940,340,1500,605,(40,30,0,0)); s.c=c
-        s.k=(w*.80)/(560*c)
+        s.k=(w*size)/(560*c)
         rng=np.random.default_rng(7); s.pa=rng.uniform(0,2*np.pi,90); s.pr=rng.uniform(.25,1,90); s.ps=rng.uniform(.5,1.6,90)
     def frame(s,t):
         w,h,k,c=s.w,s.h,s.k,s.c

@@ -37,9 +37,9 @@ export default function Achievements() {
         <div className="wins-stage">
           <Heading>Achievements</Heading>
           <p className="wins-rank" aria-hidden="true">
-            <FoldText key={active} text={achievements[active].rank} trigger="mount" hinge="bottom" duration={0.6} stagger={0.035} fontSize="inherit" fontWeight="inherit" color="currentColor" />
+            <FoldText key={active} text={achievements[active].rank} hinge="bottom" duration={0.6} stagger={0.035} />
           </p>
-          <div className="wins-form" ref={stage} aria-hidden="true"><img key={active} src={forms[active]} alt="" width="512" height="512" /></div>
+          <div className="wins-form" ref={stage} aria-hidden="true"><img key={active} src={forms[active]} alt="" width="512" height="512" loading="lazy" /></div>
         </div>
         <ul className={held === null && playing ? "auto" : undefined}>
           {achievements.map((a, i) => (
@@ -48,7 +48,7 @@ export default function Achievements() {
               onPointerEnter={(e) => e.pointerType === "mouse" && hold(i)} onPointerLeave={(e) => e.pointerType === "mouse" && hold(i, 900)}
             >
               <button type="button" aria-pressed={i === active} aria-label={`Show the ${a.title} logo large`} onClick={() => hold(i, 12000)} ref={(el) => { tiles.current[i] = el; }}>
-                <img src={a.logo} alt="" width="320" height="320" loading="lazy" />
+                <img src={a.logo} alt="" width="176" height="176" loading="lazy" />
               </button>
               <div>
                 <h3>{a.title}</h3>

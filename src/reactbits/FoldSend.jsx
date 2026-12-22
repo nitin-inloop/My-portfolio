@@ -1,6 +1,7 @@
 'use client';
 import { useState, useRef, useEffect } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { LazyMotion, domAnimation, useReducedMotion } from 'motion/react';
+import * as m from 'motion/react-m';
 import './FoldSend.css';
 const ease = [0.22, 1, 0.36, 1];
 const folds = [
@@ -38,6 +39,9 @@ export default function FoldSend({
   const lock = useRef(false);
   const timer = useRef(undefined);
   const version = useRef(0);
+  /* drawn in place the first time, so the button is whole before it wakes up */
+  const fresh = useRef(true);
+  useEffect(() => { fresh.current = false; }, []);
   useEffect(
     () => () => {
       version.current++;
@@ -119,7 +123,8 @@ export default function FoldSend({
   const waiting = stage === 'wait' && !reduce;
   const travel = Math.min(width * 0.78, height * 2.35);
   return (
-    <motion.button
+    <LazyMotion features={domAnimation}>
+    <m.button
       type="button"
       className={`fold-send${className ? ` ${className}` : ''}`}
       data-state={stage}
@@ -141,7 +146,7 @@ export default function FoldSend({
       whileTap={disabled || pending || done || reduce ? undefined : { scale: 0.965 }}
       transition={{ scale: { type: 'spring', stiffness: 520, damping: 27 } }}
     >
-      <motion.span
+      <m.span
         aria-hidden="true"
         className="fold-send__surface"
         style={{ background }}
@@ -159,7 +164,7 @@ export default function FoldSend({
       <span className="fold-send__row" aria-hidden="true">
         <span className="fold-send__tile" style={{ width: glyph, height: glyph }}>
           {failed || done ? (
-            <motion.svg
+            <m.svg
               key="status"
               className="fold-send__paper"
               viewBox="0 0 32 32"
@@ -175,14 +180,14 @@ export default function FoldSend({
               {failed ? (
                 <path d="M5 11 A12 12 0 1 1 5 21 M5 4 V12 H13" />
               ) : (
-                <motion.path
+                <m.path
                   d="M5.5 16 L12.5 23 L26.5 9"
                   initial={reduce ? false : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
                   transition={{ duration: weight, ease }}
                 />
               )}
-            </motion.svg>
+            </m.svg>
           ) : (
             <>
               {flying && !reduce && (
@@ -195,7 +200,7 @@ export default function FoldSend({
                   strokeLinecap="round"
                 >
                   {[0, 1].map(i => (
-                    <motion.path
+                    <m.path
                       key={i}
                       d={i ? 'M2 23 Q45 22 103 -42' : 'M-6 17 Q55 14 148 -114'}
                       initial={{ pathLength: 0, pathOffset: 0, opacity: 0 }}
@@ -210,10 +215,10 @@ export default function FoldSend({
                   ))}
                 </svg>
               )}
-              <motion.span
+              <m.span
                 key="plane"
                 className="fold-send__plane"
-                initial={reduce ? false : { scale: 0.86, opacity: 0 }}
+                initial={reduce || fresh.current ? false : { scale: 0.86, opacity: 0 }}
                 animate={
                   flying && !reduce
                     ? {
@@ -236,7 +241,7 @@ export default function FoldSend({
                       : { duration: reduce ? 0 : 0.18 }
                 }
               >
-                <motion.svg
+                <m.svg
                   className="fold-send__paper"
                   viewBox="0 0 32 32"
                   fill="none"
@@ -253,7 +258,7 @@ export default function FoldSend({
                   transition={{ duration: fold / 1000, ease: 'easeInOut' }}
                 >
                   {folds.map(([start, mid, end], i) => (
-                    <motion.path
+                    <m.path
                       key={i}
                       initial={false}
                       fill="currentColor"
@@ -266,12 +271,12 @@ export default function FoldSend({
                       transition={{ duration: stage === 'fold' ? fold / 1000 : 0, ease: 'easeInOut' }}
                     />
                   ))}
-                </motion.svg>
-              </motion.span>
+                </m.svg>
+              </m.span>
             </>
           )}
         </span>
-        <motion.span
+        <m.span
           className="fold-send__label"
           initial={false}
           animate={{
@@ -287,21 +292,22 @@ export default function FoldSend({
             opacity: { duration: weight * (pending ? 0.22 : 0.58), delay: pending ? 0 : weight * 0.35 }
           }}
         >
-          <motion.span
+          <m.span
             className="fold-send__text"
             style={{ width: 'max-content', maxWidth: Math.max(0, width - glyph - 24) }}
             key={done || failed ? text : label}
-            initial={reduce || pending ? false : { opacity: 0, y: 5 }}
+            initial={reduce || pending || fresh.current ? false : { opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: weight * 0.8, ease }}
           >
             {done || failed ? text : label}
-          </motion.span>
-        </motion.span>
+          </m.span>
+        </m.span>
       </span>
       <span className="fold-send__sr" role="status">
         {pending ? pendingLabel : done ? successLabel : failed ? 'Send failed' : ''}
       </span>
-    </motion.button>
+    </m.button>
+    </LazyMotion>
   );
 }

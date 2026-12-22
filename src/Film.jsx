@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { settled } from "./later.jsx";
 
 /* Every film on the page runs on this one clock. They are cut to the same four
    second beat, so whichever ones are on screen change shot together. */
@@ -9,6 +10,7 @@ let playing = start();
 const subs = new Set();
 
 function start() {
+  if (typeof window === "undefined") return true;
   try {
     const saved = localStorage.getItem("films");
     if (saved) return saved === "on";
@@ -18,7 +20,7 @@ function start() {
 const subscribe = (f) => { subs.add(f); return () => subs.delete(f); };
 export const seconds = () => ((held || performance.now()) - base) / 1000;
 export const isPlaying = () => playing;
-export const usePlaying = () => useSyncExternalStore(subscribe, () => playing);
+export const usePlaying = () => useSyncExternalStore(subscribe, isPlaying, () => true);
 
 export function toggleFilms() {
   playing = !playing;
@@ -40,35 +42,36 @@ export function useStep(loop, length) {
   return step;
 }
 
+/* False until the page has taken over from its HTML, then the real answer. */
 export function useMedia(query) {
-  const [hit, setHit] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
+  const watch = useCallback((f) => {
     const mq = window.matchMedia(query);
-    const on = () => setHit(mq.matches);
-    on();
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
+    mq.addEventListener("change", f);
+    return () => mq.removeEventListener("change", f);
   }, [query]);
-  return hit;
+  return useSyncExternalStore(watch, () => window.matchMedia(query).matches, () => false);
 }
 
-export default function Film({ name, phone = false, className = "", eager = false }) {
+/* A still that is there at once, and the film over it once everything else has loaded.
+   The film opens on the still, so nothing jumps when it takes over. */
+export default function Film({ name, width, height, small }) {
   const ref = useRef(null);
   const on = usePlaying();
-  const small = useMedia("(max-width: 720px)");
-  const [near, setNear] = useState(eager);
-  const file = `/films/${name}${phone && small ? "-sm" : ""}`;
+  const phone = useMedia("(max-width: 720px)");
+  const [ready, setReady] = useState(false);
+  const [live, setLive] = useState("");
+  const file = `/films/${name}${phone ? "-sm" : ""}`;
 
   useEffect(() => {
-    if (near) return undefined;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "500px" });
-    io.observe(ref.current);
-    return () => io.disconnect();
-  }, [near]);
+    let off = false;
+    settled.then(() => { if (!off) setReady(true); });
+    return () => { off = true; };
+  }, []);
 
   useEffect(() => {
     const v = ref.current;
-    if (!near || !on) { v.pause(); return undefined; }
+    if (!v) return undefined;
+    if (!on) { v.pause(); return undefined; }
     let seen = false;
     let seeks = 0;
     const align = () => {
@@ -98,11 +101,22 @@ export default function Film({ name, phone = false, className = "", eager = fals
     document.addEventListener("visibilitychange", run);
     const id = setInterval(align, 400);
     return () => { io.disconnect(); clearInterval(id); document.removeEventListener("visibilitychange", run); };
-  }, [near, on, file]);
+  }, [ready, on, file]);
 
   return (
-    <video ref={ref} key={file} className={`film ${className}`.trim()} poster={`${file}.webp`} muted loop playsInline disablePictureInPicture preload={near && on ? "auto" : "none"} aria-hidden="true" tabIndex={-1}>
-      {near && <><source src={`${file}.mp4`} type="video/mp4" /><source src={`${file}.webm`} type="video/webm" /></>}
-    </video>
+    <div className="film" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 720px)" type="image/avif" srcSet={`/films/${name}-sm.avif`} width={small[0]} height={small[1]} />
+        <source media="(max-width: 720px)" srcSet={`/films/${name}-sm.webp`} width={small[0]} height={small[1]} />
+        <source type="image/avif" srcSet={`/films/${name}.avif`} />
+        <img src={`/films/${name}.webp`} alt="" width={width} height={height} fetchpriority="high" />
+      </picture>
+      {ready && (on || live) && (
+        <video ref={ref} key={file} className={live === file ? "live" : undefined} muted loop playsInline disablePictureInPicture preload="auto" tabIndex={-1} onPlaying={() => setLive(file)}>
+          <source src={`${file}.mp4`} type='video/mp4; codecs="avc1.640028"' />
+          <source src={`${file}-av1.mp4`} type='video/mp4; codecs="av01.0.08M.08"' />
+        </video>
+      )}
+    </div>
   );
 }

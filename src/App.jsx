@@ -1,25 +1,29 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FiPause, FiPlay, FiSearch } from "react-icons/fi";
-import Crossing from "./Crossing.jsx";
-import { toggleFilms, usePlaying } from "./Film.jsx";
+import { toggleFilms, useMedia, usePlaying } from "./Film.jsx";
 import Heading from "./Heading.jsx";
-import Mail from "./Mail.jsx";
 import Hero from "./Hero.jsx";
-import Library from "./Library.jsx";
-import Experience from "./Experience.jsx";
-import Achievements from "./Achievements.jsx";
+import later from "./later.jsx";
+import Mail from "./Mail.jsx";
 import Mascot from "./Mascot.jsx";
-import { Oneko } from "./oneko/index.js";
 import { profile, quote } from "./data.js";
 
+const Library = later(() => import("./Library.jsx"));
+const Experience = later(() => import("./Experience.jsx"));
+const Achievements = later(() => import("./Achievements.jsx"));
+const Crossing = later(() => import("./Crossing.jsx"));
+const Oneko = later(() => import("./oneko/Oneko.jsx"));
+
+/* There is no cursor to chase on a phone, so it never downloads them. */
+function Chase() {
+  return useMedia("(min-width: 768px)") && <Oneko />;
+}
+
 function Pets() {
-  const [on, setOn] = useState(() => {
-    try {
-      return localStorage.getItem("oneko-enabled") !== "false";
-    } catch {
-      return true;
-    }
-  });
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    try { setOn(localStorage.getItem("oneko-enabled") !== "false"); } catch { /* private mode */ }
+  }, []);
   const flip = () => {
     window.dispatchEvent(new CustomEvent("oneko-toggle", { detail: { enabled: !on } }));
     setOn(!on);
@@ -32,11 +36,19 @@ function Films() {
   return <button type="button" className="films" onClick={toggleFilms} aria-label={on ? "Pause the background films" : "Play the background films"}>{on ? <FiPause aria-hidden="true" /> : <FiPlay aria-hidden="true" />}</button>;
 }
 
+/* The build year stands in the HTML; the visitor's own takes over. */
+function Year() {
+  const [year, setYear] = useState(new Date(__BUILT__).getFullYear());
+  useEffect(() => setYear(new Date().getFullYear()), []);
+  return year;
+}
+
+/* This never draws twice: a section still asleep must not be touched from above. */
 export default function App() {
   return (
     <>
       <a className="skip" href="#projects">Skip to projects</a>
-      <Oneko />
+      <Chase />
       <header className="top"><div className="wrap">
         <a className="mark" href="#top">Nitin</a>
         <nav aria-label="Sections">
@@ -45,7 +57,7 @@ export default function App() {
           <a href="#achievements">Achievements</a>
         </nav>
         <Films />
-        <button type="button" className="hunt" onClick={() => window.dispatchEvent(new Event("find-project"))}><FiSearch aria-hidden="true" /><span>Search projects</span><kbd aria-hidden="true">/</kbd></button>
+        <button type="button" className="hunt" aria-label="Search projects" onClick={() => window.dispatchEvent(new Event("find-project"))}><FiSearch aria-hidden="true" /><span>Search projects</span><kbd aria-hidden="true">/</kbd></button>
         <a className="btn solid" href={`mailto:${profile.email}`}>Get in touch</a>
       </div></header>
       <main>
@@ -63,7 +75,7 @@ export default function App() {
         </section>
       </main>
       <footer>
-        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <span>© <Year /> {profile.name}</span>
         <span>Built in India</span>
         <Pets />
         <a href="#top">Back to top</a>

@@ -45,8 +45,7 @@ export function vertices(gl, data, stride, layout) {
 /* Runs a canvas on the page's clock: built when near, drawn only while on screen,
    still when the films are paused, and thinned out on machines that fall behind. */
 export function scene(canvas, { build, draw, flat, smooth = false }) {
-  const gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: smooth, powerPreference: "high-performance" });
-  if (!gl) { flat(); return null; }
+  let gl;
   const host = canvas.parentElement;
   const ptr = { x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, force: 0, want: 0 };
   let raf = 0;
@@ -101,6 +100,8 @@ export function scene(canvas, { build, draw, flat, smooth = false }) {
   const near = new IntersectionObserver(async ([e]) => {
     if (!e.isIntersecting) return;
     near.disconnect();
+    gl = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: smooth, powerPreference: "high-performance" });
+    if (!gl) { flat(); return; }
     try {
       await build(gl);
       if (gone) return;

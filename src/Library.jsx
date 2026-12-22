@@ -39,7 +39,7 @@ function Card({ p, onOpen, morph }) {
           <span className="shot" style={morph ? { viewTransitionName: "shot" } : undefined}>
             <PixelSwap
               active={hot} trigger="none" intro={false} pattern="diagonal" pixelSize={22} duration={260} pixelDuration={220} bounce={0} aspectRatio="1.965"
-              firstContent={<img src={small(p.img)} alt={`${p.name} screenshot`} loading="lazy" />}
+              firstContent={<img src={small(p.img)} alt={`${p.name} screenshot`} width="640" height="326" loading="lazy" />}
               secondContent={
                 <span className="flip" style={{ background: PAPER[p.group] }}>
                   <span>{p.line}</span>
@@ -58,11 +58,11 @@ function Card({ p, onOpen, morph }) {
 function Glow({ img, paper }) {
   const [layers, setLayers] = useState([img]);
   useEffect(() => { setLayers((l) => (l[l.length - 1] === img ? l : [l[l.length - 1], img])); }, [img]);
-  return <div className="glow" style={{ "--paper": paper }} aria-hidden="true">{layers.map((src) => <img key={src} src={glow[src]} alt="" />)}</div>;
+  return <div className="glow" style={{ "--paper": paper }} aria-hidden="true">{layers.map((src) => <i key={src} style={{ backgroundImage: `url(${glow[src]})` }} />)}</div>;
 }
 
 export default function Library() {
-  const [slug, setSlug] = useState(fromHash);
+  const [slug, setSlug] = useState(null);
   const [group, setGroup] = useState("All");
   const [q, setQ] = useState("");
   const [morph, setMorph] = useState(null);
@@ -70,7 +70,7 @@ export default function Library() {
   const headRef = useRef(null);
   const [view, setView] = useState("shelf");
   const [turn, setTurn] = useState(0);
-  const [front, setFront] = useState(slug ?? projects[0].slug);
+  const [front, setFront] = useState(projects[0].slug);
   const searchRef = useRef(null);
   const current = projects.find((p) => p.slug === slug);
   const found = useMemo(() => projects.filter((p) => matches(p, q)), [q]);
@@ -103,8 +103,13 @@ export default function Library() {
     return () => window.removeEventListener("popstate", back);
   }, [slug, show]);
 
+  /* An address that names a project opens the library at that book. */
   useEffect(() => {
-    if (fromHash()) rootRef.current.scrollIntoView({ behavior: "instant" });
+    const first = fromHash();
+    if (!first) return;
+    setSlug(first);
+    setFront(first);
+    rootRef.current.scrollIntoView({ behavior: "instant" });
   }, []);
 
   /* "/" jumps to the filter, as it does on the docs this borrows from. */

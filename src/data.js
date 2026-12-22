@@ -1,7 +1,7 @@
 export const profile = {
   name: "Nitin K. Mishra",
   initials: "NM",
-  photo: "/Nitin.png",
+  photo: "/art/nitin.webp",
   role: "AI Engineer · Multimodal & Agentic Systems",
   location: "Bhopal, India",
   timezone: "Asia/Kolkata",
@@ -19,7 +19,7 @@ export const profile = {
 
 export const bio = [
   { text: "Products and models shipped end to end.", strong: true },
-  { text: "Designing AI systems that can reason, perceive, and act." },
+  { text: "Designing AI systems that can reason, perceive,\u00a0and\u00a0act." },
   { text: "Specializing in multimodal AI, LLM fine-tuning, MCP servers, and production-grade agentic architectures." },
 ];
 
@@ -105,18 +105,6 @@ export const experience = [
     tint: "#5eead4",
     detail: "Worked as an AI developer building an ML model that identifies crop diseases and predicts the cure.",
   },
-  {
-    org: "Bugbiceps.in",
-    role: "Cofounder",
-    years: "",
-    location: "",
-    type: "",
-    logo: "/experience/bugbiceps.webp",
-    icon: "spark",
-    tint: "#38bdf8",
-    detail:
-      "A production studio that designs, builds and maintains the systems businesses actually run on: web platforms, mobile apps, AI pipelines and automation that stay fast and stable long after launch.",
-  },
 ];
 
 export const achievements = [
@@ -147,7 +135,7 @@ export const achievements = [
   {
     title: "Hackathon wins",
     note: "National and university level",
-    rank: "8×",
+    rank: "10×",
     logo: "/achievements/wins.webp",
     icon: "award",
     tint: "#4ade80",
