@@ -122,7 +122,7 @@ export default function Experience() {
                   style={{ "--paper": j.paper, ...place(j) }}
                   onClick={() => pick(j.i)} onPointerEnter={(e) => e.pointerType === "mouse" && hold(j.i)} onPointerLeave={() => hold(null)} onFocus={(e) => e.target.matches(":focus-visible") && pick(j.i)}
                 >
-                  <img src={j.logo} alt="" width="48" height="48" loading="lazy" /><strong>{j.org}</strong><span>{j.role}</span>
+                  <b className="who"><img src={j.logo} alt="" width="48" height="48" loading="lazy" /><strong>{j.org}</strong></b><span>{j.role}</span>
                 </button>
               ))}
             </div>

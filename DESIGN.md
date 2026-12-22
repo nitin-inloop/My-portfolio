@@ -40,7 +40,7 @@ Four papers over ink black. A project group always has the same paper.
 Books: cloth spines with two rules and the main tool as the mark at the foot, cream pages, a cover in the group's colour. Loose cards in the grid are cut at the top left.
 
 ## Type
-Albert Sans everywhere (`src/fonts`, cut down to the letters and weights in use), weight 400 to 600, tight tracking on headings. Small on purpose: text 15 px, small text 13 to 14 px, section titles 28 to 40 px, the name up to 44 px, the quote up to 36 px. Only the rank in Achievements is larger. Content is 1088 px wide.
+Albert Sans everywhere (`src/fonts`, cut down to the letters and weights in use), weight 400 to 600, tight tracking on headings. Small on purpose: text 15 px, small text 13 to 14 px, section titles 28 to 34 px, the name up to 40 px, the quote up to 32 px. Only the rank in Achievements is larger. The page is 900 px wide with its margins, the content 852 px.
 
 ## Components
 From React Bits, in `src/reactbits` with their licence.

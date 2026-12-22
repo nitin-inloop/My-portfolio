@@ -110,7 +110,7 @@ export default function Shelf({ projects, shown, front, onFront, onOpen, small, 
                 <span className="spine"><span>{p.name}</span>{Mark && <Mark aria-hidden="true" />}</span>
                 <span className="cover">
                   <span className="cover-in">
-                    <img {...((on || near) && { src: small(p.img), srcSet: `${small(p.img)} 640w, ${p.img.replace(".webp", "-md.webp")} 1080w`, sizes: "(max-width: 720px) calc(100vw - 48px), 540px" })} alt="" width="640" height="326" loading="lazy" draggable="false" style={morph === p.slug ? { viewTransitionName: "shot" } : undefined} />
+                    <img {...((on || near) && { src: small(p.img), srcSet: `${small(p.img)} 640w, ${p.img.replace(".webp", "-md.webp")} 1080w`, sizes: "(max-width: 720px) calc(100vw - 48px), 400px" })} alt="" width="640" height="326" loading="lazy" draggable="false" style={morph === p.slug ? { viewTransitionName: "shot" } : undefined} />
                     <span className="plate"><span><strong>{p.name}</strong><span>{p.line}</span></span><FiArrowUpRight aria-hidden="true" /></span>
                   </span>
                 </span>
