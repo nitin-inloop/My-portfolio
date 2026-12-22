@@ -1,9 +1,9 @@
 import gait from "../../../src/gait.json";
 import { FiArrowUpRight } from "react-icons/fi";
 import { program, vertices } from "../gl.js";
-import { back, Badge, BONE, Box, clamp, Dot, Drawn, fit, GREY, H, INK, io3, LEFT, Letters, LILAC, lin, MINT, mix, out3, out5, PALE, rand, smooth, URL_TEXT, W, Words } from "../lib.jsx";
+import { back, Badge, BLACK, BONE, Box, Dot, END, Drawn, fit, GREY, H, in3, INK, io3, LEFT, Letters, LILAC, lin, MINT, mix, out3, out5, PALE, rand, smooth, URL_TEXT, W, Words } from "../lib.jsx";
 
-/* 32 to 38: the site's own last picture. Land in firm line behind the walker, dust ahead; when the address is
+/* 32 to the end: the site's own last picture. Land in firm line behind the walker, dust ahead; when the address is
    pressed, the rest of the land settles too. */
 const LAND = `
 uniform float u_t, u_aspect, u_lift, u_done; uniform vec3 u_ptr;
@@ -123,7 +123,7 @@ void main() {
 
 
 const COUNT = 230000; const BODY_N = 30000; const COLS = 420;
-export const PRESS = 36;
+export const PRESS = 33;
 const ROLE = "AI Engineer \u00b7 Multimodal & Agentic Systems";
 function make(gl) {
   const dice = rand(21); const random = (n) => Uint16Array.from({ length: n * 6 }, () => dice() * 65535);
@@ -154,22 +154,27 @@ export function Close({ t }) {
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
       <div style={{ position: "absolute", inset: 0, opacity: smooth((t - 31.6) / 0.7) }}><Drawn t={t} gl make={make} draw={draw} /></div>
-      {t < 34.6 && ["Navigating the space", "between what is", "and what could be"].map((l, i) => (
-        <Words key={l} text={l} t={t} at={32.1 + [0, 0.42, 0.9][i]} step={0.09} dur={0.6} out={34.24} style={{ position: "absolute", left: LEFT - 5, top: 340 + i * 112, fontSize: 98, lineHeight: 1.1, fontWeight: 600, letterSpacing: "-0.035em", color: i === 2 ? LILAC : PALE, whiteSpace: "nowrap" }} />
-      ))}
-      {t > 34.4 && (
+      {t > 31.9 && (
         <>
-          <Box x={LEFT - 6} y={322}><div style={{ display: "flex", alignItems: "center", gap: 24 }}><Letters text="Nitin Mishra" t={t} at={34.5} step={0.02} dur={0.55} size={name} weight={750} from={100} /><Badge size={name * 0.62} style={{ transform: `translateY(6px) scale(${back(2.2)((t - 34.9) / 0.35)})` }} /></div></Box>
-          <Words text={ROLE} t={t} at={34.75} step={0.03} style={{ position: "absolute", left: LEFT - 2, top: 330 + name * 1.16, fontSize: fit(ROLE, 500, 915, 60, -0.015), fontWeight: 500, color: GREY, whiteSpace: "nowrap" }} />
-          <Box x={LEFT} y={596} w={920} h={150} style={{ borderRadius: 30, background: lit ? MINT : BONE, color: INK, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 40px", boxSizing: "border-box", overflow: "hidden", transform: `translateY(${(1 - out5((t - 35) / 0.55)) * 160}px) scale(${(0.86 + 0.14 * back(1.4)((t - 35) / 0.45)) * (1 - 0.045 * down)})`, opacity: lin((t - 35) / 0.1) }}>
+          <Box x={LEFT - 6} y={322}><div style={{ display: "flex", alignItems: "center", gap: 24 }}><Letters text="Nitin Mishra" t={t} at={31.98} step={0.02} dur={0.55} size={name} weight={750} from={100} /><Badge size={name * 0.62} style={{ transform: `translateY(6px) scale(${back(2.2)((t - 32.36) / 0.35)})` }} /></div></Box>
+          <Words text={ROLE} t={t} at={32.16} step={0.03} style={{ position: "absolute", left: LEFT - 2, top: 330 + name * 1.16, fontSize: fit(ROLE, 500, 915, 60, -0.015), fontWeight: 500, color: GREY, whiteSpace: "nowrap" }} />
+          <Box x={LEFT} y={596} w={920} h={150} style={{ borderRadius: 30, background: lit ? MINT : BONE, color: INK, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 40px", boxSizing: "border-box", overflow: "hidden", transform: `translateY(${(1 - out5((t - 32.38) / 0.5)) * 160}px) scale(${(0.86 + 0.14 * back(1.4)((t - 32.38) / 0.42)) * (1 - 0.045 * down)})`, opacity: lin((t - 32.38) / 0.1) }}>
             {lit > 0 && lit < 1 && <span style={{ position: "absolute", inset: 0, background: BONE, clipPath: "none", opacity: 1 - lit }} />}
             <span style={{ position: "relative", fontSize: url, fontWeight: 650, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}>{URL_TEXT}</span>
             <FiArrowUpRight style={{ position: "relative", width: 76, height: 76, strokeWidth: 2.4 }} />
           </Box>
-          <Box x={LEFT + 6} y={784} style={{ display: "flex", alignItems: "center", gap: 22, opacity: lin((t - 35.4) / 0.15) }}><Dot t={t} size={26} /><Words text="Products before Pitch Decks!" t={t} at={35.4} style={{ fontSize: 54, fontWeight: 620, color: PALE, letterSpacing: "-0.02em" }} /></Box>
-          <Cursor style={{ left: mix(1120, 800, out3((t - 35.35) / 0.6)), top: mix(1250, 690, out3((t - 35.35) / 0.6)), opacity: t > 35.35 ? 1 - lin((t - 36.7) / 0.3) : 0, transform: `scale(${1 - 0.14 * down})`, transformOrigin: "20% 10%" }} />
+          <Box x={LEFT + 6} y={784} style={{ display: "flex", alignItems: "center", gap: 22, opacity: lin((t - 32.62) / 0.15) }}><Dot t={t} size={26} /><Words text="Products before Pitch Decks!" t={t} at={32.62} style={{ fontSize: 54, fontWeight: 620, color: PALE, letterSpacing: "-0.02em" }} /></Box>
+          <Cursor style={{ left: mix(1120, 800, out3((t - 32.42) / 0.55)), top: mix(1250, 690, out3((t - 32.42) / 0.55)), opacity: t > 32.42 ? 1 - lin((t - 33.7) / 0.3) : 0, transform: `scale(${1 - 0.14 * down})`, transformOrigin: "20% 10%" }} />
         </>
       )}
     </div>
   );
+}
+
+/* reel only: the picture closes round the walker, and the voice begins again out of the dark */
+export function Iris({ t }) {
+  const k = in3((t - END + 0.34) / 0.3);
+  if (k <= 0) return null;
+  const r = mix(1500, 0, k);
+  return <div style={{ position: "absolute", inset: 0, background: `radial-gradient(circle at 540px 1390px, transparent ${r - 1}px, ${BLACK} ${r}px)` }} />;
 }

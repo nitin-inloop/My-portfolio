@@ -1,5 +1,5 @@
 import { Img, staticFile } from "remotion";
-import { back, Badge, BONE, Box, Dot, fit, GREY, H, in3, INK, io3, io5, knock, LEFT, Letters, LILAC, lin, MINT, mix, out3, out5, PALE, Plate, W, Words } from "../lib.jsx";
+import { back, Badge, BONE, Box, Dot, fit, GREY, H, INK, io3, io5, knock, LEFT, Letters, LILAC, lin, MINT, mix, out3, out5, PALE, Plate, W, Words } from "../lib.jsx";
 import marks0 from "../../public/plates/hook.0.json";
 import marks1 from "../../public/plates/hook.1.json";
 import marks2 from "../../public/plates/hook.2.json";
@@ -71,13 +71,6 @@ export function Name({ t }) {
 
 /* 5 to 6: three papers slam in with the sentence; then the first one takes the whole frame. */
 const STRIPS = [["Designing", LILAC, -1, 455], ["AI systems", BONE, 1, 960], ["that can", MINT, -1, 1465]];
-/* 37.7 to 38, reel only: the lid of the first picture comes down over the last one, so that the loop has no seam. */
-export function Shut({ t }) {
-  const k = in3((t - 37.72) / 0.2);
-  if (t < 37.72) return null;
-  const edge = "0 45.5%, 18% 47.4%, 50% 49.4%, 82% 47.2%, 100% 45.5%";
-  return [[`polygon(0 0, 100% 0, 100% 45.5%, 82% 47.2%, 50% 49.4%, 18% 47.4%, 0 45.5%)`, -1], [`polygon(${edge}, 100% 100%, 0 100%)`, 1]].map(([c, d]) => <Img key={d} src={staticFile("plates/hook/000.webp")} style={{ position: "absolute", left: 0, top: 0, width: W, height: H, clipPath: c, transform: `translateY(${d * (1 - k) * 1010}px)` }} />);
-}
 export function Strips({ t }) {
   if (t < 4.96) return null;
   const open = io5((t - 5.72) / 0.3);

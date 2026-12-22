@@ -23,13 +23,13 @@ export const STEPS = STARTS;
 
 function camera(t) { const k = io3((t - 22.35) / 1.15); const s = mix(1.75, 1, k); return { s, x: mix(where(t), 540, k), y: mix(LINE - 130, 960, k), sx: mix(470, 540, k), sy: 960 }; }
 
-function figure(g, x, a, line) {
-  const f = ((STAND + ((x - XB) / STRIDE) * FRAMES.length) % FRAMES.length + FRAMES.length) % FRAMES.length;
+export function figure(g, x, a, line, floor = LINE, k = K, from = XB) {
+  const f = ((STAND + ((x - from) / (gait.stride * 100 * k)) * FRAMES.length) % FRAMES.length + FRAMES.length) % FRAMES.length;
   const A = FRAMES[Math.floor(f)]; const B = FRAMES[(Math.floor(f) + 1) % FRAMES.length]; const m = f % 1;
-  const at = (j) => [x + (A[j * 2] + (B[j * 2] - A[j * 2]) * m) * K, LINE - 3 - (A[j * 2 + 1] + (B[j * 2 + 1] - A[j * 2 + 1]) * m) * K];
+  const at = (j) => [x + (A[j * 2] + (B[j * 2] - A[j * 2]) * m) * k, floor - 3 - (A[j * 2 + 1] + (B[j * 2 + 1] - A[j * 2 + 1]) * m) * k];
   g.lineWidth = line;
   BONES.forEach((bone, n) => { g.globalAlpha = a * (n < 2 ? 0.5 : 1); g.beginPath(); bone.forEach((j, q) => (q ? g.lineTo(...at(j)) : g.moveTo(...at(j)))); g.stroke(); });
-  const [hx, hy] = at(2); g.globalAlpha = a; g.beginPath(); g.arc(hx, hy - 2 * K, 11 * K, 0, 7); g.stroke();
+  const [hx, hy] = at(2); g.globalAlpha = a; g.beginPath(); g.arc(hx, hy - 2 * k, 11 * k, 0, 7); g.stroke();
 }
 function draw(g, t) {
   const c = camera(t); const x = where(t);

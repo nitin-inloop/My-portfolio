@@ -1,12 +1,16 @@
 """The sound of the film: every note and every effect is made here, from sines and noise.
-python3 music.py  ->  public/sound.wav (ends on the last chord) and public/sound-loop.wav (ends with the lid)"""
+The one thing not made here is the voice at the start, voice/narrator.mp3 (ElevenLabs, "David - The Movie Trailer").
+python3 music.py  ->  public/sound.wav (ends on the last chord), public/sound-loop.wav (ends as the picture closes)
+                      and public/voice.json (how loud the voice is, 120 times a second, for the picture)"""
+import json, subprocess
 import numpy as np
 from scipy.signal import butter, sosfilt, sosfiltfilt, fftconvolve
 from scipy.io import wavfile
 
 SR = 48000
-LEN = 38.0
-N = int(SR * LEN)
+CUES = json.load(open("src/cues.json"))
+PRE, END = CUES["pre"], CUES["end"]      # times here are the film's: the eye opens at 0, the voice speaks from -PRE
+N = int(SR * (PRE + END))
 rng = np.random.default_rng(120)
 BEAT = 0.5
 
@@ -30,7 +34,7 @@ def note(name):
 class Bus:
     def __init__(self): self.x = np.zeros((N + SR * 4, 2))
     def add(self, sig, at, gain=1.0, pan=0.0):
-        i = int(round(at * SR))
+        i = int(round((at + PRE) * SR))
         if sig.ndim == 1: a = (pan + 1) * np.pi / 4; sig = np.stack([sig * np.cos(a), sig * np.sin(a)], 1) * np.sqrt(2) * 0.7071 * 1.0
         if i < 0: sig = sig[-i:]; i = 0
         n = min(len(sig), len(self.x) - i)
@@ -121,8 +125,8 @@ CH = {
     "C": ("C", ["C3", "G3", "D4", "E4", "G4"]), "Fend": ("F", ["F3", "C4", "E4", "G4", "A4", "C5"]),
 }
 ROOT = {"D": "D2", "Bb": "Bb1", "F": "F1", "C": "C2"}
-BARS = ["Dm", "Dm", "Dm", "Bb", "F", "C", "Dm", "Bb", "F", "C", "Dm", "Bb", "C", "Dm", None, "C", "Bb", "C", "Fend"]
-SPANS = [(i * 2.0, 2.0, c) for i, c in enumerate(BARS) if c] + [(28.0, 1.0, "Bb"), (29.0, 1.0, "F")]
+BARS = ["Dm", "Dm", "Dm", "Bb", "F", "C", "Dm", "Bb", "F", "C", "Dm", "Bb", "C", "Dm", None, "C"]
+SPANS = [(i * 2.0, 2.0, c) for i, c in enumerate(BARS) if c] + [(28.0, 1.0, "Bb"), (29.0, 1.0, "F"), (32.0, 1.0, "Bb"), (33.0, 1.6, "Fend")]
 SPANS.sort()
 def chord_at(t): return next(c for a, d, c in SPANS if a <= t < a + d)
 FULL = [(12, 16), (16, 22), (26, 32)]
@@ -134,10 +138,10 @@ def k(at, g=1.0): kicks.append(at); drums.add(kick(), at, 0.95 * g)
 # pads: closed at the start, open in the drop, wide at the end
 for a, d, c in SPANS:
     if a < 2: continue
-    level, cut = (0.10, 700) if a < 12 else (0.17, 2400) if inside(a, [(12, 22), (26, 32)]) else (0.12, 1100) if a < 26 else (0.17, 1300) if a < 34 else (0.2, 2300) if a < 36 else (0.26, 3200)
-    end = d + (0.35 if a < 36 else 0.4)
+    level, cut = (0.10, 700) if a < 12 else (0.17, 2400) if inside(a, [(12, 22), (26, 32)]) else (0.12, 1100) if a < 26 else (0.2, 2300) if a < 33 else (0.26, 3200)
+    end = d + (0.35 if a < 33 else 0.4)
     for n in CH[c][1]:
-        x = strings(note(n), end, cut, attack=0.03 if inside(a, FULL) or a >= 36 else 0.25, release=0.35 if a < 36 else 1.9, seed=int(a))
+        x = strings(note(n), end, cut, attack=0.03 if inside(a, FULL) or a >= 32 else 0.25, release=0.35 if a < 33 else 1.7, seed=int(a))
         pads.add(x, a, level); hall.add(x, a, level * 0.35)
 # the drone under the eye
 t = tt(2.05); fx.add(fade(sum(np.sin(2 * np.pi * note(n) * t + i) * g for i, (n, g) in enumerate([("D1", 0.5), ("D2", 0.5), ("A2", 0.18), ("Eb3", 0.03)])) * np.minimum(1, t / 0.4), 0.01, 0.06), 0, 0.3)
@@ -159,13 +163,13 @@ for b in np.arange(6, 11.5, 0.5): drums.add(hat(), b + 0.25, 0.12, 0.2); drums.a
 for b in (7.0 - 0.0, 9.0): x = clap(); drums.add(x, b, 0.34); room.add(x, b, 0.25)
 for b in np.arange(22, 25.6, 1.0): k(b, 0.85); k(b + 0.75, 0.5) if b < 25 else None; x = clap(); drums.add(x, b + 0.5, 0.26); room.add(x, b + 0.5, 0.2)
 for b in np.arange(22, 25.6, 0.125): drums.add(hat(), b, 0.07 if round(b * 8) % 2 else 0.11, 0.25)
-for b in np.arange(34, 35.5, 0.5): k(b, 0.75)
-k(36, 1.1)
+k(32, 0.9); k(32.5, 0.9)
+k(33, 1.1)
 def roll(a, z, g0, g1):                                                        # a roll that doubles as it goes
     b, s = a, 0.125
     while b < z - 1e-6:
         q = (b - a) / (z - a); drums.add(clap() * 0.7, b, g0 + (g1 - g0) * q, rng.uniform(-0.3, 0.3)); s = 0.125 if q < 0.5 else 0.0625; b += s
-roll(11.0, 11.94, 0.08, 0.3); roll(21.0, 21.94, 0.05, 0.22); roll(35.0, 35.94, 0.04, 0.2)
+roll(11.0, 11.94, 0.08, 0.3); roll(21.0, 21.94, 0.05, 0.22); roll(32.0, 32.94, 0.05, 0.24)
 
 # bass
 PAT = [(0.25, 1), (0.5, 0.7), (0.75, 0.9), (1.0 + 0.25, 1), (1.375, 0.6), (1.75, 1)]
@@ -178,32 +182,31 @@ for a, d, c in SPANS:
     elif inside(a, FULL):
         for s, g in PAT:
             if s < d: bass.add(low(r * (2 if s in (0.75, 1.75) else 1), 0.22, 3.2), a + s, 0.62 * g)
-    elif 32 <= a < 36: bass.add(low(r, 1.96, 1.5), a, 0.34)
-    elif a >= 36: bass.add(low(r, 1.9, 1.2) * np.exp(-tt(1.9) / 0.9), a, 0.6)
+    elif a == 32: bass.add(low(r, 0.96, 1.5), a, 0.4)
+    elif a >= 33: bass.add(low(r, 1.9, 1.2) * np.exp(-tt(1.9) / 0.9), a, 0.6)
 
 # plucks: sixteenths through the chord, echoing from side to side
 def echo(sig, at, g, pan, bus=keys, n=3, step=0.375, fall=0.42):
     for i in range(n + 1): bus.add(sig, at + i * step, g * fall ** i, pan * (1 if i % 2 == 0 else -1))
     hall.add(sig, at, g * 0.4, pan)
 ORDER = [0, 2, 1, 3, 2, 4, 3, 1, 0, 2, 4, 3, 1, 3, 2, 4]
-for b in np.arange(2.0, 36.0, 0.125):
-    if 5 <= b < 6 or 11.5 <= b < 12 or 32 <= b < 34 or 25.5 <= b < 26: continue
+for b in np.arange(2.0, 33.0, 0.125):
+    if 5 <= b < 6 or 11.5 <= b < 12 or 25.5 <= b < 26: continue
     s = int(round(b * 8)) % 16; tones = CH[chord_at(b)][1]
     loud = 0.17 if inside(b, FULL) else 0.10 if b < 12 else 0.12
     if b < 12 and s % 4 == 1: continue
-    if 34 <= b: loud = 0.05 + 0.1 * (b - 34) / 2
+    if 32 <= b: loud = 0.09 + 0.07 * (b - 32)
     f = note(tones[ORDER[s] % len(tones)]) * 2
     echo(pluck(f, 0.4, bright=12 if b < 12 else 7), b, loud * (1.0 if s % 4 == 0 else 0.72) * rng.uniform(0.9, 1.05), 0.45 if s % 2 else -0.45, n=2)
 
-# the tune, in the drop, under the wins and alone under the quote
+# the tune, in the drop, and under the wins
 TUNE = [(0, "A4", .5), (.75, "C5", .25), (1, "D5", .75), (2, "F5", .5), (2.75, "E5", .25), (3, "D5", .75), (4, "C5", .5), (4.75, "A4", .25), (5, "C5", .75), (6, "G4", .5), (6.75, "C5", .25), (7, "E5", .75)]
 def lead(at, name, d, g):
     x = strings(note(name), d + 0.25, 3600, attack=0.01, release=0.22, voices=3, spread=0.07); y = pluck(note(name) * 2, 0.7, 5) * 0.9
     keys.add(x, at, g); hall.add(x, at, g * 0.35); echo(y, at, g * 0.7, 0.2, n=2)
 for s, n, d in TUNE: lead(12 + s, n, d, 0.27)
 for s, n, d in [(0, "A4", .5), (.75, "C5", .25), (1, "D5", .75), (2, "F5", .4), (2.5, "D5", .4), (3, "A5", .4), (3.5, "F5", .4), (4, "E5", .5), (4.75, "D5", .25), (5, "E5", .4), (5.5, "G5", .4)]: lead(26 + s, n, d, 0.27)
-for s, n in [(0, "D5"), (.5, "F5"), (1, "A5"), (1.5, "F5"), (2, "E5"), (2.5, "G5"), (3, "C6")]: x = bell(note(n)); echo(x, 32 + s, 0.17, 0.3, n=2); hall.add(x, 32 + s, 0.16)
-for i, n in enumerate(["F4", "A4", "C5", "G5", "C6"]): x = bell(note(n), 1.9); keys.add(x, 36 + i * 0.03, 0.17, (i - 2) * 0.3); hall.add(x, 36 + i * 0.03, 0.2)
+for i, n in enumerate(["F4", "A4", "C5", "G5", "C6"]): x = bell(note(n), 1.9); keys.add(x, 33 + i * 0.03, 0.17, (i - 2) * 0.3); hall.add(x, 33 + i * 0.03, 0.2)
 
 # ---------------------------------------------------------------- sound on picture
 fx.add(boom(1.6, 32, 50), 0.04, 0.5); whoosh(0.22, 0.34, 0.12, (500, 2600)); room.add(tick(1900), 0.5, 0.3); room.add(tick(2200), 0.75, 0.3)
@@ -241,16 +244,56 @@ for i, at in enumerate((26, 28, 29, 30, 31)):
     if i: x = sweep(0.6, 1500, 9000, peak=0.62, q=1.6); fx.add(x, at - 0.38, 0.2)
     x = bell(note(["D5", "F5", "A5", "C6", "E6"][i]), 1.4); keys.add(x, at, 0.16); hall.add(x, at, 0.2)
 x = sweep(1.0, 9000, 700, peak=0.3, q=1.6); fx.add(x, 31.6, 0.2); hall.add(x, 31.6, 0.1); hall.add(boom(1.8, 34, 40), 32.0, 0.3); fx.add(boom(2.0, 34, 40), 32.0, 0.42)
-swell(36.0, 1.6, 0.3, (300, 8000)); whoosh(35.04, 0.4, 0.14)
-x = click(); fx.add(x, 35.955, 0.55); room.add(x, 35.955, 0.2); hit(36.0, 1.1)
-x = sweep(1.5, 900, 7000, peak=0.35, q=1.6); fx.add(x, 36.05, 0.09); hall.add(x, 36.05, 0.06)
+swell(33.0, 0.95, 0.26, (300, 8000)); whoosh(32.42, 0.36, 0.14)
+x = click(); fx.add(x, 32.955, 0.55); room.add(x, 32.955, 0.2); hit(33.0, 1.1)
+x = sweep(1.4, 900, 7000, peak=0.35, q=1.6); fx.add(x, 33.05, 0.09); hall.add(x, 33.05, 0.06)
+
+# ---------------------------------------------------------------- before the film: the voice, and the dark around it
+W = CUES["words"]; u = lambda x: x - PRE                                      # seconds from the very start
+bed = Bus(); said = np.zeros(N + SR * 4)
+raw = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", "voice/narrator.mp3", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, "f4").astype("f8")
+for a, b, at in CUES["voice"]:
+    x = fade(raw[int(a * SR):int(b * SR)], 0.012, 0.05); i = int(at * SR); said[i:i + len(x)] += x
+def held(x, attack, release):
+    """how loud, following quickly up and slowly down"""
+    hop = SR // 120; r = np.sqrt((x[:len(x) // hop * hop].reshape(-1, hop) ** 2).mean(1)); y = 0.0; out = []
+    for v in r: y += (v - y) * (1 - np.exp(-1 / (120 * (attack if v > y else release)))); out.append(y)
+    return np.array(out)
+level = held(said, 0.012, 0.09); level = np.clip(level / np.percentile(level[level > 0.02], 92), 0, 1.15)
+json.dump([round(float(v), 3) for v in level[:int(PRE * 120) + 2]], open("public/voice.json", "w"))
+under = np.interp(np.arange(len(said)) / SR, np.arange(len(level)) / 120, np.clip(held(said, 0.03, 0.22) / 0.12, 0, 1))
+# a low chord that opens, holds its breath when the word is gone, and climbs to the eye
+for n, g, cut in (("D1", 0.55, 220), ("D2", 0.5, 420), ("A2", 0.3, 520), ("D3", 0.2, 700)):
+    x = strings(note(n), 2.75, cut, attack=0.5, release=0.18, seed=1); bed.add(x, u(0), g)
+for n, g, cut in (("D2", 0.5, 500), ("A2", 0.34, 700), ("D3", 0.26, 1000), ("F3", 0.2, 1200), ("C4", 0.13, 1500)):
+    x = strings(note(n), PRE - W["He"] + 0.08, cut, attack=1.6, release=0.1, seed=2); bed.add(x, u(W["He"] - 0.08), g * 1.15)
+x = strings(note("D5"), PRE - W["He"], 4200, attack=1.8, release=0.06, voices=5, spread=0.16) * (0.72 + 0.28 * np.sin(2 * np.pi * 8 * tt(PRE - W["He"])))[:, None]; bed.add(x, u(W["He"]), 0.09); hall.add(x, u(W["He"]), 0.05)
+fx.add(boom(2.0, 33, 45), u(0.02), 0.42); hall.add(band(boom(1.0), 80), u(0.02), 0.16)
+for i in range(4):                                                            # his steps, as the figure sets its feet down
+    at = W["dust"] - 0.1 - i * 1.45 * 100 * 2.35 / 262 / 2
+    if at > 0.05: x = book(86); fx.add(x, u(at), 0.2, -0.3 + at * 0.12); hall.add(x, u(at), 0.1)
+swell(u(W["vanish"]), 0.55, 0.2, (300, 5000))
+x = sweep(1.15, 2600, 7600, peak=0.28, q=1.7); fx.add(x, u(W["dust"]) - 0.06, 0.085); hall.add(x, u(W["dust"]) - 0.06, 0.05)   # "sh" goes on as the wind
+fx.add(boom(1.5, 30, 80), u(W["dust"] + 0.14), 0.4); hall.add(boom(1.0, 40, 60), u(W["dust"] + 0.14), 0.2)
+b = W["He"] - 0.02; i = 0
+while b < W["stop"] - 0.1:                                                    # a clock that will not wait
+    g = 0.07 + 0.13 * (b - W["He"]) / 1.7; x = tick(1750 if i % 2 else 2300); fx.add(x, u(b), g, 0.4 if i % 2 else -0.4); room.add(x, u(b), g * 0.7)
+    if i % 4 == 0: x = tom(55); drums.add(x, u(b), 0.26)
+    b += 0.125; i += 1
+swell(0.0, 1.2, 0.17, (240, 7000))
+x = band(noise(0.32), 2600, 9000) * np.sin(np.pi * np.linspace(0, 1, int(SR * 0.32))) ** 2 * (0.7 + 0.3 * np.sin(2 * np.pi * 31 * tt(0.32))); fx.add(x, u(W["building"] - 0.36), 0.06, -0.2)   # the plan is drawn
+for i in range(8):                                                            # and the letters are laid
+    at = u(W["building"] + 0.02 + i * 0.028); x = rim(620 * 2 ** (i / 7)); fx.add(x, at, 0.17, -0.5 + i * 0.13); room.add(x, at, 0.16); x = book(120 + i * 14); fx.add(x, at + 0.05, 0.13, -0.5 + i * 0.13)
+x = tt(0.27); x = np.sin(2 * np.pi * np.cumsum(1500 * (0.24 ** (x / 0.27))) / SR) * (x / 0.27) ** 2; fx.add(fade(x, 0.002, 0.004), u(W["stop"] - 0.27), 0.07, 0.35)
+x = tom(98); drums.add(x, u(W["stop"]), 0.6, 0.25); room.add(x, u(W["stop"]), 0.3); fx.add(click(), u(W["stop"]), 0.25, 0.25)
+whoosh(u(PRE - 0.04), 0.4, 0.3, (260, 3600), 0.8); hit(0.03, 0.75)
 
 # ---------------------------------------------------------------- the desk
 clock = np.arange(N + SR * 4) / SR
 duck = np.ones(len(clock))
 for at in kicks:
     if at < 2: continue
-    d = clock - at; duck = np.minimum(duck, np.where(d < 0, 1, 1 - 0.72 * np.exp(-np.maximum(0, d - 0.03) / 0.095)))
+    d = clock - at - PRE; duck = np.minimum(duck, np.where(d < 0, 1, 1 - 0.72 * np.exp(-np.maximum(0, d - 0.03) / 0.095)))
 duck = duck[:, None]
 
 def reverb(x, d, lo, hi, pre=0.012):
@@ -265,18 +308,26 @@ def shelf(x, f, db, high):
     a = [(A + 1) - m * (A - 1) * c + q, 2 * m * ((A - 1) - m * (A + 1) * c), (A + 1) - m * (A - 1) * c - q]
     return sosfilt(np.array([[*b, *a]]) / a[0], x, axis=0)
 
+def speech():
+    """the voice made ready: rumble out, chest and consonants up, evened, and set in a small and a very large room"""
+    x = hp(said[:, None], 72); x = shelf(shelf(x, 170, 2.0, False), 3600, 3.0, True)[:, 0]
+    lev = np.sqrt(sosfiltfilt(butter(1, 14, "low", fs=SR, output="sos"), x ** 2).clip(1e-9)); x = x * np.where(lev > 0.07, (lev / 0.07) ** -0.45, 1)
+    wet = np.stack([x, x], 1); return wet + reverb(hp(wet, 220), 0.5, 250, 7000, 0.008) * 0.22 + reverb(hp(wet, 260), 2.6, 300, 6000, 0.045) * 0.2
+
+VOICE = 2.3
 def master(tail):
-    mix = drums.x * 0.92 + hp(bass.x, 28) * (0.25 + 0.75 * duck) + hp(keys.x, 180) * (0.45 + 0.55 * duck) + hp(pads.x, 130) * duck * 1.35 + fx.x
+    mix = drums.x * 0.92 + hp(bass.x, 28) * (0.25 + 0.75 * duck) + hp(keys.x, 180) * (0.45 + 0.55 * duck) + hp(pads.x, 130) * duck * 1.35 + fx.x + hp(bed.x, 30)
     mix += reverb(hp(room.x, 160), 0.7, 200, 9000) * 0.9 + reverb(hp(hall.x, 200), 3.0, 240, 7000, 0.025) * (0.5 + 0.5 * duck) * 0.95
     # lean below, open above: most people will hear this through a telephone
     mix = shelf(shelf(hp(mix, 30), 85, -5.5, False), 4200, 3.2, True); mix = mix[:N]
+    mix *= 10 ** (-8 * under[:N, None] / 20)                                 # everything makes way for the voice
     # a second of air at the end, so that nothing is cut
     if tail:
-        g = np.ones(N); a = int(37.25 * SR); g[a:] = np.cos(np.linspace(0, np.pi / 2, N - a)) ** 1.2; mix *= g[:, None]
+        g = np.ones(N); a = int((PRE + END - 0.8) * SR); g[a:] = np.cos(np.linspace(0, np.pi / 2, N - a)) ** 1.2; mix *= g[:, None]
     # glue: a slow, gentle compressor over everything, then a soft ceiling
     lev = np.sqrt(sosfiltfilt(butter(1, 9, "low", fs=SR, output="sos"), (mix ** 2).mean(1)).clip(1e-9)); th = 0.22
     mix *= np.where(lev > th, (lev / th) ** -0.32, 1)[:, None]
-    return mix
+    return mix + speech()[:N] * VOICE
 
 def loud(x):
     """integrated loudness, BS.1770"""
@@ -291,7 +342,7 @@ def limit(x, top=0.84):
 if __name__ == "__main__":
     for name in ("sound", "sound-loop"):
         if name == "sound-loop":
-            whoosh(37.93, 0.26, 0.26, (400, 2500), 0.8); fx.add(boom(0.5, 40, 60)[: int(0.1 * SR)], 37.9, 0.3); x = click(); fx.add(x, 37.905, 0.25)
+            whoosh(END - 0.06, 0.36, 0.2, (2600, 300), 0.8)
         m = master(True); m /= np.abs(m).max()
         g = 10 ** ((-14 - loud(m)) / 20)
         for _ in range(5): y = limit(1.05 * np.tanh(m * g / 1.05)); g *= 10 ** ((-14 - loud(y)) / 20)

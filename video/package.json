@@ -1,7 +1,7 @@
 {
   "name": "portfolio-showcase-film",
   "private": true,
-  "description": "The showcase film of the portfolio: 38 s, made with Remotion.",
+  "description": "The showcase film of the portfolio: 40 s, made with Remotion.",
   "scripts": {
     "studio": "remotion studio",
     "render": "python3 render.py frames && python3 render.py film"

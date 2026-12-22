@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { continueRender, delayRender, cancelRender, staticFile, Img } from "remotion";
+import cues from "./cues.json";
 
 /* Everything in the film is a function of `t`, seconds from its start, and one beat is half a second (120 bpm). */
 export const W = 1080;
@@ -15,6 +16,9 @@ export const VIOLET = "#5a45b8";
 export const PALE = "#f3f1ec";
 export const GREY = "#b0abb5";
 export const LEFT = 80;
+/* the film proper starts when the eye opens, at 0; the voice speaks before that, from -PRE */
+export const PRE = cues.pre;
+export const END = cues.end;
 export const URL_TEXT = "https://nitin.vision";
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -53,6 +57,13 @@ export function measure(text, weight, spacing = -0.035) {
   pen ??= document.createElement("canvas").getContext("2d");
   pen.font = `${weight} 100px Albert`;
   return pen.measureText(text).width / 100 + spacing * text.length;
+}
+/* where `Letters` puts every letter of a line, and how far below its top the line stands */
+export function setting(text, weight, size, spacing = -0.035) {
+  measure("a", weight);
+  const box = pen.measureText("a"); let x = 0;
+  const at = [...text].map((c) => { const from = x; x += (pen.measureText(c).width / 100 + spacing) * size; return from; });
+  return { at, wide: x, down: size * (0.5 + (box.fontBoundingBoxAscent - box.fontBoundingBoxDescent) / 200) };
 }
 /* the size at which a line is just `width` wide */
 export const fit = (text, weight, width, max = 999, spacing) => Math.min(max, width / measure(text, weight, spacing));

@@ -4,7 +4,7 @@ import { Box, clamp, Drawn, fit, GREY, H, LEFT, Letters, LILAC, MINT, mix, PALE,
 import { FOOT } from "./Experience.jsx";
 
 /* 26 to 32: the figure falls to dust, and the dust builds every win in turn. The shaders are the site's. */
-const VERT = `#version 300 es
+export const VERT = `#version 300 es
 precision highp float;
 in vec2 a_uv; in vec4 a_col; in vec4 a_rnd;
 uniform vec2 u_res, u_tilt, u_push;
