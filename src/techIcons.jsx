@@ -46,20 +46,3 @@ export const TECH = {
   mcp: { name: "MCP", Icon: SiModelcontextprotocol, color: "#D6D9DE" },
   aws: { name: "AWS", Icon: FaAws, color: "#FF9900" },
 };
-
-export function TechRow({ keys }) {
-  return (
-    <div className="tech-row">
-      {keys.map((k) => {
-        const t = TECH[k];
-        if (!t) return null;
-        return (
-          <span className="tech" key={k}>
-            <t.Icon aria-hidden="true" />
-            <i>{t.name}</i>
-          </span>
-        );
-      })}
-    </div>
-  );
-}

@@ -15,10 +15,10 @@ const GRID = [
 ];
 
 const COLORS = {
-  B: "var(--ink)", // body
-  D: "var(--bot-shade)", // shade / mouth / antenna
-  W: "var(--blue)", // eyes / antenna tips
-  L: "var(--bot-shade)", // cheeks
+  B: "#2ea043", // body
+  D: "#1a6b2c", // shade / mouth / antenna
+  W: "#56d4dd", // eyes / antenna tips
+  L: "#46e05f", // cheek glow
 };
 
 export default function Mascot() {

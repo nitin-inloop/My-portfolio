@@ -18,11 +18,9 @@ export const profile = {
 };
 
 export const bio = [
-  { text: "I build AI products end to end, from the model to the interface: multimodal AI, LLM fine-tuning, MCP servers and agents that hold up in production." },
-  { text: "Right now I'm an AI intern at" },
-  { text: "Zappian", strong: true },
-  { text: "and building" },
-  { text: "Logorhythms.", strong: true },
+  { text: "Products and models shipped end to end.", strong: true },
+  { text: "Designing AI systems that can reason, perceive, and act." },
+  { text: "Specializing in multimodal AI, LLM fine-tuning, MCP servers, and production-grade agentic architectures." },
 ];
 
 /* Fill `location` / `type` as you like — blank fields are simply not rendered. */
@@ -124,6 +122,7 @@ export const experience = [
 export const achievements = [
   {
     title: "NASA Space Apps Challenge '25",
+    card: "/art/award-nasa.webp",
     note: "Regional winner · Global nominee",
     rank: "Winner",
     logo: "/achievements/nasa space apps.jpg",
@@ -132,6 +131,7 @@ export const achievements = [
   },
   {
     title: "OpenAI Builders Hackathon",
+    card: "/art/award-openai.webp",
     note: "Selected among the best developers around the globe.",
     rank: "Finalist",
     logo: "/achievements/open ai.jpg",
@@ -140,6 +140,7 @@ export const achievements = [
   },
   {
     title: "Harvard HPAIR Asia Conference '26",
+    card: "/art/award-hpair.webp",
     note: "Selected as Delegate · Harvard University",
     rank: "Delegate",
     logo: "/achievements/hpair.jpg",
@@ -148,6 +149,7 @@ export const achievements = [
   },
   {
     title: "Hackathon wins",
+    card: "/art/award-wins.webp",
     note: "National and university level",
     rank: "8×",
     logo: "/achievements/hackathon wins.gif",
@@ -156,6 +158,7 @@ export const achievements = [
   },
   {
     title: "Hackathon finalist",
+    card: "/art/award-finalist.webp",
     note: "Shortlisted from open national pools",
     rank: "19×",
     logo: "/achievements/hackathon finalist.jpg",
@@ -165,9 +168,13 @@ export const achievements = [
 ];
 
 /* `repo` / `live` are optional — links only render when the URL is present. */
+export const groups = ["Agents", "Products", "Open source", "Models"];
+
 export const projects = [
   {
     name: "Context Labs",
+    slug: "context-labs",
+    group: "Agents", isNew: true,
     line: "The same context for your team and its bots, with a private MCP address on every project.",
     img: "/projects/contextlabs.webp",
     status: "Live",
@@ -179,6 +186,8 @@ export const projects = [
   },
   {
     name: "Access Labs",
+    slug: "access-labs",
+    group: "Agents", isNew: true,
     line: "Decide what every bot may do in each of your tools, and hand it a skill file it follows.",
     img: "/projects/accesslabs.webp",
     status: "Alpha",
@@ -190,10 +199,11 @@ export const projects = [
   },
   {
     name: "Logorhythms",
+    slug: "logorhythms",
+    group: "Agents",
     line: "Your company's second brain, across Slack, GitHub, Notion, Jira and meetings.",
-    img: "/projects/docuverse.webp",
+    img: "/projects/logorhythms.webp",
     status: "Live",
-    featured: true,
     tags: ["Organizational AI", "Knowledge", "Product"],
     stack: ["python", "next", "react", "mcp", "aws", "postgres", "openai"],
     desc: "An AI-powered organizational intelligence platform that connects knowledge from Slack, GitHub, Notion, Jira, and meetings into a single intelligent workspace. It understands your organization's context, answers complex questions, summarizes information, and automates workflows. Instead of just storing data, Logorhythms becomes your company's second brain helping teams make faster, smarter, better-informed decisions.",
@@ -202,6 +212,8 @@ export const projects = [
   },
   {
     name: "Affordly",
+    slug: "affordly",
+    group: "Products",
     line: "Answers “Can I afford it?” from your own bank data.",
     img: "/projects/affordly.webp",
     status: "Live",
@@ -213,6 +225,8 @@ export const projects = [
   },
   {
     name: "BackendFoundry",
+    slug: "backendfoundry",
+    group: "Open source",
     line: "Twelve backend primitives for production TypeScript. Zero runtime dependencies.",
     img: "/projects/backendfoundry.webp",
     status: "Live",
@@ -224,6 +238,8 @@ export const projects = [
   },
   {
     name: "MotionFoundry",
+    slug: "motionfoundry",
+    group: "Open source",
     line: "142 animated React components, from scroll effects to WebGL shaders.",
     img: "/projects/motionfoundry.webp",
     status: "Live",
@@ -235,6 +251,8 @@ export const projects = [
   },
   {
     name: "Ghat Watch",
+    slug: "ghat-watch",
+    group: "Products",
     line: "River ghat monitoring with forecasts, a digital twin and cited legal scoring.",
     img: "/projects/ghatwatch.webp",
     status: "Live",
@@ -246,6 +264,8 @@ export const projects = [
   },
   {
     name: "PyDev",
+    slug: "pydev",
+    group: "Models",
     line: "A CodeGen-350M fine-tune that answers in code only.",
     img: "/projects/cortexdev.webp",
     status: "Live",
@@ -257,6 +277,8 @@ export const projects = [
   },
   {
     name: "DiffuMint",
+    slug: "diffumint",
+    group: "Models",
     line: "Stable Diffusion LoRA training that fits in 12 GB of VRAM.",
     img: "/projects/diffumint.webp",
     status: "Live",
@@ -268,6 +290,8 @@ export const projects = [
   },
   {
     name: "LedgerFlow",
+    slug: "ledgerflow",
+    group: "Agents",
     line: "Three agents that turn invoices into verified Tally entries.",
     img: "/projects/ledgerflow.webp",
     status: "Live",
@@ -279,6 +303,8 @@ export const projects = [
   },
   {
     name: "AtmoPredict",
+    slug: "atmopredict",
+    group: "Models",
     line: "Weather forecasts up to a year out. NASA Space Apps winner.",
     img: "/projects/atmopredict.webp",
     status: "Award",
@@ -290,6 +316,8 @@ export const projects = [
   },
   {
     name: "SonicPersona",
+    slug: "sonicpersona",
+    group: "Models",
     line: "Learns a person's voice from raw audio, then speaks in it.",
     img: "/projects/sonicpersona.webp",
     status: "Live",
