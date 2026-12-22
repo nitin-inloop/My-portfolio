@@ -42,7 +42,7 @@ h2 { font-size: 34px; letter-spacing: -0.035em; font-weight: 800; } h3 { font-si
 .film .stop > h3 + *, .film .stop > .told + * { margin-top: 0; } .film .more { font-size: 15px; line-height: 1.5; color: var(--soft); } .film .more p { text-wrap: pretty; } .film .when { font-size: 15px; } .film .path .line, .film .wins .line { font-size: clamp(20px, 2vw, 29px); letter-spacing: -0.028em; } .film .path .stop, .film .wins .stop { bottom: 15vh; }
 .film .count { display: block; font-size: 14px; color: var(--soft); } .count b { font-weight: 700; color: var(--ink); }
 .film .top .stop { left: var(--side); right: var(--side); width: auto; bottom: 84px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; } .film .top .stop > * { margin: 0; } .film .top .who { margin-right: auto; }
-.film .what .stop { width: min(92vw, 780px); bottom: 104px; } .film .what .big { font-size: clamp(26px, 3.3vw, 46px); }
+.film .what .stop { width: min(92vw, 1080px); bottom: 96px; } .film .what .big { font-size: clamp(26px, 3vw, 42px); }
 .film .hello .stop { left: 50%; width: min(92vw, 860px); transform: translate(-50%, 14px); bottom: 84px; text-align: center; } .film .hello .stop.on { transform: translate(-50%, 0); } .film .hello .go, .film .hello .links { justify-content: center; } .hello .big { font-size: clamp(22px, 2.5vw, 34px); } .foot { font-size: 14px; color: var(--soft); }
 
 /* the way through: a row of i's, and the dot is on the one you are at */

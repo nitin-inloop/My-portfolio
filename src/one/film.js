@@ -24,14 +24,22 @@ function band() {                          // the ball's own sounds: a marimba, 
 export async function start({ canvas, state, beat, follow, go, stopPlay }) {
   const phone = matchMedia("(pointer: coarse)").matches; setTaps(phone ? 6 : 8);
   await Promise.all([document.fonts.load("800 20px Albert"), document.fonts.load("500 20px Albert")]);
-  const stage = new Stage(canvas, { shadow: phone ? 1024 : 1536, looks: phone ? 1 : 2, msaa: 4 }), music = band();
-  let dirty = true, raf = 0, last = 0, b = STOPS[state.want].b, after = 0, live = 0, ripple = 0, lean = 0, solo = 0, px = 0, py = 0, tx = 0, ty = 0, wipe = null, quality = null, frames = 0, slow = 0, p = null;
+  const looks = phone ? 1 : 2, stage = new Stage(canvas, { shadow: phone ? 1024 : 1536, looks, msaa: 4 }), music = band();
+  let dirty = true, raf = 0, last = 0, b = STOPS[state.want].b, after = 0, live = 0, ripple = 0, lean = 0, solo = 0, px = 0, py = 0, tx = 0, ty = 0, wipe = null, quality = null, start0 = 1, frames = 0, slow = 0, p = null;
   const stir = () => { dirty = true; if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
   const build = (look) => make({ look, glyphs, sharp: phone ? 0.75 : 1, changed: stir });
   let world = build(state.look);
 
-  function fit() { const w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio || 1, 2, Math.sqrt((phone ? 2.2e6 : 3.6e6) / (w * h))); const W = Math.round(w * k), H = Math.round(h * k); quality ??= Math.min(1, Math.sqrt((phone ? 1.1e6 : 1.9e6) / (W * H))); if (stage.size(W, H, quality)) stir(); }
+  function fit() { const w = innerWidth, h = innerHeight, k = Math.min(devicePixelRatio || 1, 2, Math.sqrt((phone ? 2.2e6 : 3.6e6) / (w * h))); const W = Math.round(w * k), H = Math.round(h * k); start0 = Math.min(1, Math.sqrt((phone ? 1.1e6 : 1.9e6) / (W * H))); quality ??= start0; if (stage.size(W, H, quality)) stir(); }
   const pose = () => world.pose(b, { q: b + after, cam: b + lean * 0.22, live, ripple, solo, soon: STOPS[state.want].b, aspect: stage.w / stage.h, px, py });
+
+  /* Too slow? Fewer looks, then fewer pixels. If that does not help, the pixels were not the reason (a phone that saves
+     its battery draws 30 pictures a second whatever they are), and they come back. */
+  let first = 0, tries = 0, done = false;
+  function easier(mean) {
+    if (done || mean < 22) return; if (!tries) first = mean; else if (tries === 3 && mean > first * 0.88) { done = true; if (mean > 90) { state.calm = true; return; } quality = start0; stage.looks = looks; stage.size(stage.w, stage.h, quality); return; }
+    tries++; if (stage.looks > 1) stage.looks = 1; else if (quality > 0.42) { quality *= 0.8; stage.size(stage.w, stage.h, quality); } else { done = true; if (mean > 90) state.calm = true; }
+  }
 
   /* the ball on the name: it hops to whatever letter is touched */
   const hops = [], spot = new Vector3(); let home = null;
@@ -56,7 +64,7 @@ export async function start({ canvas, state, beat, follow, go, stopPlay }) {
     if (wipe) { wipe.t += dt / 0.75; stage.wipe = ease(wipe.t) * wipe.far; if (wipe.t >= 1) { wipe = null; stage.wipe = -1; } moving = true; }
     if (moving) {
       p = pose(); stage.move(world.scene, p);
-      if (gap && gap < 200) { frames++; slow += gap; if (frames === 24) { const mean = slow / frames; frames = slow = 0; if (mean > 22) { if (stage.looks > 1) stage.looks = 1; else if (quality > 0.42) { quality *= 0.8; stage.size(stage.w, stage.h, quality); } else if (mean > 90) state.calm = true; } } }
+      if (gap && gap < 400) { frames++; slow += gap; if (frames === 24) { easier(slow / frames); frames = slow = 0; } }
       raf = requestAnimationFrame(tick);
     } else if (stage.rest(world.scene, p)) raf = requestAnimationFrame(tick);
     if (dirty && !raf) raf = requestAnimationFrame(tick);
