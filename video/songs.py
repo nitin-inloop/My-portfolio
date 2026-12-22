@@ -2,7 +2,7 @@
 python3 songs.py aura  ->  public/sound-aura.wav   the film as it is: the voice, then the drop
 python3 songs.py tape  ->  public/sound-tape.wav   the first film, 38 seconds without the voice (its effects are read from commit 481c6fb)
 
-Both songs were made with Eleven Music. songs/cuts.json says how fast each one runs, where its first bar falls, how far it has
+The same goes for the other sheets in songs/cuts.json (heavenly: the first film, cool: the film with the voice). The sheet says how fast each one runs, where its first bar falls, how far it has
 to be tuned to sit with the effects, and which of its beats plays when. A beat of the film is half a second, a bar two seconds."""
 import json, subprocess, sys
 import numpy as np
@@ -16,10 +16,13 @@ SHEET = json.load(open("songs/cuts.json"))[NAME]
 MARK = "# ---------------------------------------------------------------- sound on picture"
 code = subprocess.run(["git", "show", SHEET["effects"] + ":./music.py"], capture_output=True, check=True, text=True).stdout if SHEET.get("effects") else open("music.py").read()
 score, picture = code.split(MARK)
+SR_ = 48000
 M = {"__name__": "effects"}
 exec(compile(score, "music.py", "exec"), M)
 for bus in ("drums", "bass", "keys", "pads", "fx", "room", "hall"): M[bus].x[:] = 0
 M["kicks"].clear()
+if not SHEET.get("bells", 0.6):                                                  # a song with a tune of its own: ours keeps quiet
+    for tune in ("bell", "pluck"): M[tune] = lambda f, d=0.6, *a, **k: np.zeros(int(SR_ * d))
 exec(compile(picture, "music.py", "exec"), M)
 SR, N, PRE = M["SR"], M["N"], M.get("PRE", 0.0)
 END = N / SR - PRE
@@ -32,7 +35,7 @@ def db(x): return 10 ** (np.asarray(x) / 20)
 # ---------------------------------------------------------------- the song, brought to 120 beats a minute and into D minor
 def song():
     pace = 120 / SHEET["bpm"]; tune = 2 ** (SHEET.get("tune", 0) / 12)
-    f = f"atrim=start={SHEET['first']},asetpts=PTS-STARTPTS,rubberband=tempo={pace}:pitch={tune}:transients=crisp:pitchq=quality:channels=together"
+    f = f"adelay=1000:all=1,atrim=start={SHEET['first'] + 1},asetpts=PTS-STARTPTS,rubberband=tempo={pace}:pitch={tune}:transients=crisp:pitchq=quality:channels=together"
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", SHEET["file"], "-af", f, "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
     return np.frombuffer(raw, "f4").reshape(-1, 2).astype("f8")
 
@@ -45,6 +48,9 @@ def lay(src):
         if lead: x[:lead] *= np.linspace(0, 1, lead)[:, None]
         x[-more:] *= np.linspace(1, 0, more)[:, None]
         m = min(len(x), len(out) - a + lead); out[a - lead:a - lead + m] += x[:m] * db(gain)
+    if "ring" in SHEET:                                                       # the last hit is let go into a large room
+        at, beat, beats, gain = SHEET["ring"]; a = int((at * 0.5 + PRE) * SR); b = int(beat * 0.5 * SR); n = int(beats * 0.5 * SR); x = np.zeros((SR * 4, 2)); e = np.ones(n); e[-n // 3:] = np.cos(np.linspace(0, np.pi / 2, len(e[-n // 3:]))) ** 2
+        x[:n] = src[b:b + n] * e[:, None] * db(gain); x += reverb(hp(x, 120), 3.2, 160, 7000, 0.02) * 0.9; m = min(len(x), len(out) - a); out[a:a + m] += x[:m]
     return out[:N]
 
 def closed(x, points):
@@ -59,7 +65,7 @@ def closed(x, points):
 # ---------------------------------------------------------------- the desk
 def effects():
     """whooshes, hits and clicks; their low end leaves while the song's own is running"""
-    x = M["drums"].x * 0.92 + hp(M["keys"].x, 180) * SHEET.get("bells", 0.6) + M["fx"].x + (hp(M["bed"].x, 30) if "bed" in M else 0)
+    x = M["drums"].x * 0.92 + hp(M["keys"].x, 180) * SHEET.get("bells", 0.6) + M["fx"].x + (hp(M["bed"].x, 30) * np.interp(np.arange(len(M["bed"].x)) / SR - PRE, [SHEET.get("bed_until", 0) - 0.4, SHEET.get("bed_until", 0)], [1, "bed_until" not in SHEET])[:, None] if "bed" in M else 0)
     x += reverb(hp(M["room"].x, 160), 0.7, 200, 9000) * 0.9 + reverb(hp(M["hall"].x, 200), 3.0, 240, 7000, 0.025) * 0.95
     x = shelf(shelf(hp(x, 30), 85, -4, False), 4200, 2, True)[:N]; full = curve([[a + d, v] for a, z in SHEET["full"] for a, d, v in ((a, -0.05, 0), (a, 0.12, 1), (z, -0.05, 1), (z, 0.05, 0))])[:, None]
     return (x * (1 - full) + hp(x, 120) * full) * db(curve(SHEET["effects_level"]))[:, None]
@@ -69,7 +75,7 @@ def master():
     lev = np.sqrt(low((e ** 2).mean(1), 12, 2).clip(1e-9)); s *= (1 / (1 + (lev / 0.25) ** 2) ** 0.18)[:, None]       # a hit pushes the song back for a moment
     for at in SHEET["punch"]:                                                 # a card lands: the song catches its breath, then a kick
         g = np.ones(N); a, b = int((at + PRE - 0.1) * SR), int((at + PRE - 0.006) * SR); g[a:b] = 0.12; s *= np.convolve(np.pad(g, 96, "edge"), np.ones(193) / 193, "valid")[:, None]
-        i = int((at + PRE) * SR); x = np.tanh(M["kick"](1.3) * 1.6) * 0.62; s[i:i + len(x)] = s[i:i + len(x)] * (1 - 0.6 * np.exp(-np.arange(len(x)) / SR / 0.09))[:, None] + x[:, None]
+        i = int((at + PRE) * SR); x = np.tanh(M["kick"](1.3) * 1.6) * SHEET.get("punch_kick", 0.62); s[i:i + len(x)] = s[i:i + len(x)] * (1 - 0.6 * np.exp(-np.arange(len(x)) / SR / 0.09))[:, None] + x[:, None]
     s = shelf(s, 85, SHEET.get("low_shelf", 0), False)
     mix = (e + s)
     if "under" in M: mix *= db(-8 * M["under"][:N, None])                      # everything makes way for the voice

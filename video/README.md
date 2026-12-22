@@ -16,3 +16,5 @@ Everything is a function of `t` in seconds, where 0 is the opening of the eye, a
 ## With a song under it
 
 `python3 songs.py aura` and `python3 songs.py tape` lay a phonk track under the film in place of its own score; whooshes, hits, clicks and the voice stay. `aura` belongs to the film as it is now (`public/sound-aura.wav`, 40 seconds), `tape` to the first one without the voice, whose effects are read from commit `481c6fb` (`public/sound-tape.wav`, 38 seconds). `songs/cuts.json` says which beat of the song plays on which beat of the film. Both tracks were made with Eleven Music (`eleven_music_v2_5`); the files themselves are not in the repository and belong in `songs/aura.mp3` and `songs/tape.mp3`.
+
+`heavenly` (first film) and `cool` (film with the voice) are cut the same way to two songs supplied by the owner of the site, slowed from 130 and raised from 115.82 beats a minute to the film's 120. Those recordings are not in the repository either: `songs/heavenly.mp3`, `songs/cool.mp3`.
