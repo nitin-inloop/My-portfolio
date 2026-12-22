@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FiPause, FiPlay, FiSearch } from "react-icons/fi";
-import Film, { toggleFilms, usePlaying } from "./Film.jsx";
+import Crossing from "./Crossing.jsx";
+import { toggleFilms, usePlaying } from "./Film.jsx";
 import Heading from "./Heading.jsx";
 import Mail from "./Mail.jsx";
 import Hero from "./Hero.jsx";
@@ -53,7 +54,7 @@ export default function App() {
         <Experience />
         <Achievements />
         <section className="end scene" id="contact">
-          <Film name="earth" className="bg" />
+          <Crossing />
           <div className="wrap">
             <Heading splitBy="word" hoverRefold>{quote}</Heading>
             <Mail background="#f3f1ec" color="#0b0a0d" successColor="#1d7a3a" errorColor="#b3261e" width={196} height={54} />

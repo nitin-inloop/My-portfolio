@@ -1,22 +1,22 @@
 # Design
 
-A dark page with a film running behind every section. The idea comes from the bio: systems that **reason, perceive, and act**. The hero is those three words as three panels, and each word lights up while its panel moves.
+A dark page that is always moving behind the words. The idea comes from the bio: systems that **reason, perceive, and act**. The hero is those three words as three panels, and each word lights up while its panel moves. The page ends on the quote, drawn as a walk from what is into what could be.
 
 ## The clock
-Every film runs on one clock in `src/Film.jsx` and is cut to a four second beat (12 s loops, 24 s for the cards). Films only load near the screen and only play while visible. The pause button in the top bar stops them all, and visitors who ask for reduced motion or save data get still pictures.
+Everything runs on one clock in `src/Film.jsx`, on a four second beat. The pause button in the top bar stops it all, and visitors who ask for reduced motion or save data get still pictures.
 
-| Film | Section | What happens |
+| Section | Made with | What happens |
 | --- | --- | --- |
-| `hero`, `hero-sm` | Profile | a neuron fires, an eye opens and sees a runner, two hands touch |
-| `cards` | Projects | one punched card per project; the project being read lights up in the sidebar |
-| `walk` | Experience | a motion-capture figure walks, runs, leaps |
-| `launch` | Achievements | Saturn V, three shots |
-| `earth` | Close | Earth at night from the space station |
+| Profile | film `hero`, `hero-sm` | a neuron fires, an eye opens and sees a runner, two hands touch |
+| Projects | `src/Drawer.jsx`, CSS 3D | a card index, one card per project, lit by the colours of the screenshot in front |
+| Experience | film `walk` | a motion-capture figure walks, runs, leaps |
+| Achievements | `src/Dust.jsx`, WebGL | each real logo leaves its tile as dust and is rebuilt large; the pointer scatters it |
+| Close | `src/Crossing.jsx`, WebGL | a figure walks from land drawn in line into dust that settles as they arrive; the pointer settles it early |
 
-Sources and credits: `public/licenses/films.md`.
+`src/gl.js` runs both WebGL scenes: built when near, drawn only while on screen, thinned out on slow machines, and replaced by a picture where WebGL is missing. Film sources and credits: `films/` and `public/licenses/films.md`.
 
 ## Colour
-Four papers over ink black, taken from the films. A project group always has the same paper.
+Four papers over ink black. A project group always has the same paper.
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ Four papers over ink black, taken from the films. A project group always has the
 | `--ink` | `#15101f` | text on paper |
 
 ## Shape
-The cut top left corner of a punched card, on project pictures and the experience card.
+A file card with a tab: cut at the top left, sloped at the right. Used for the drawer, the project folder with its Preview and Code tabs, the cards that lead to the next project, and the experience card.
 
 ## Type
 Albert Sans everywhere, weight 400 to 600, tight tracking on headings.
@@ -40,10 +40,13 @@ From React Bits, in `src/reactbits` with their licence.
 
 - `FlipCard`: the experience card and the profile photo
 - `FoldSend`: "Send an email". It copies the address, then opens the mail app
-- `FoldText`: the name, section titles and closing line
-- `PixelSwap`: project cards on hover
+- `FoldText`: the name, section and project titles, ranks and closing line
+- `PixelSwap`: project cards on hover, in the grid view
 - `SplitFlapText`: the clock
 
 ## Adding a project
 1. Add an entry to `projects` in `src/data.js` with a `slug` and a `group`, plus `name.webp` (about 1800 wide) and `name-sm.webp` (640 wide) in `public/projects`.
-2. Punch its card: `sh films/build.sh cards`. It reads `src/data.js` and gives each project two seconds.
+2. Run `python3 films/glow.py` to give it its light. It reads the small screenshot and rewrites `src/glow.json`.
+
+## Adding an achievement
+Add an entry to `achievements` in `src/data.js` with a 320 px square logo in `public/achievements`, and a 512 px version with a transparent background under the same name in `public/dust`. That one is what the dust is made from.

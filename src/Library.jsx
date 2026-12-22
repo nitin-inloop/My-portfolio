@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { FaGithub } from "react-icons/fa6";
-import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiCheck, FiCode, FiCopy, FiEye, FiGrid, FiSearch, FiX } from "react-icons/fi";
-import Film, { useStep } from "./Film.jsx";
+import { FiGrid, FiLayers, FiSearch, FiX } from "react-icons/fi";
+import Drawer from "./Drawer.jsx";
 import Heading from "./Heading.jsx";
+import Project from "./Project.jsx";
 import PixelSwap from "./reactbits/PixelSwap.jsx";
 import { TECH } from "./techIcons.jsx";
 import { groups, projects } from "./data.js";
+import glow from "./glow.json";
 
 /* The projects, browsed the way reactbits.dev browses components. */
 const PREFIX = "#projects/";
-/* Each group has its paper, the same one its cards are printed on in the film. */
+/* Each group has its paper. */
 const PAPER = { Agents: "var(--lilac)", Products: "var(--bone)", "Open source": "var(--mint)", Models: "var(--sky)" };
 const small = (src) => src.replace(".webp", "-sm.webp");
 const fromHash = () => projects.find((p) => PREFIX + p.slug === window.location.hash)?.slug ?? null;
@@ -21,17 +22,6 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 function matches(p, q) {
   const hay = [p.name, p.group, p.line, ...p.tags, ...p.stack.map((k) => TECH[k]?.name)].join(" ").toLowerCase();
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
-}
-
-function Stack({ keys }) {
-  return (
-    <ul className="stack">
-      {keys.map((k) => {
-        const t = TECH[k];
-        return t && <li key={k}><t.Icon style={{ color: t.color }} aria-hidden="true" />{t.name}</li>;
-      })}
-    </ul>
-  );
 }
 
 function Card({ p, onOpen, morph }) {
@@ -62,77 +52,11 @@ function Card({ p, onOpen, morph }) {
   );
 }
 
-function Clone({ repo }) {
-  const [done, setDone] = useState(false);
-  const cmd = `git clone ${repo.replace(/(\.git)?$/, ".git")}`;
-  useEffect(() => {
-    if (!done) return undefined;
-    const id = setTimeout(() => setDone(false), 1800);
-    return () => clearTimeout(id);
-  }, [done]);
-  return (
-    <div className="clone">
-      <p>Get the source</p>
-      <div>
-        <code>{cmd}</code>
-        <button type="button" onClick={() => navigator.clipboard?.writeText(cmd).then(() => setDone(true), () => {})}>
-          {done ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}<span role="status">{done ? "Copied" : "Copy"}</span>
-        </button>
-      </div>
-      <a href={repo.replace(/\.git$/, "")} target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" />Read it on GitHub</a>
-    </div>
-  );
-}
-
-function Page({ p, onOpen, headRef }) {
-  const [tab, setTab] = useState("preview");
-  const i = projects.indexOf(p);
-  const prev = projects[(i - 1 + projects.length) % projects.length];
-  const next = projects[(i + 1) % projects.length];
-  const tabs = [["preview", "Preview", FiEye], ...(p.repo ? [["code", "Code", FiCode]] : [])];
-  return (
-    <article className="proj">
-      <button type="button" className="back" onClick={() => onOpen(null)}><FiArrowLeft aria-hidden="true" />All projects</button>
-      <h3 ref={headRef} tabIndex={-1}>{p.name}</h3>
-      <p className="proj-line">{p.line}</p>
-      {(p.repo || p.live) && <div className="bar">
-        {tabs.length > 1 && <div className="tabs" role="tablist" aria-label={`${p.name} views`}>
-          {tabs.map(([id, label, Icon]) => (
-            <button
-              key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} aria-controls="proj-panel" tabIndex={tab === id ? 0 : -1} onClick={() => setTab(id)}
-              onKeyDown={(e) => {
-                if ((e.key !== "ArrowRight" && e.key !== "ArrowLeft") || tabs.length < 2) return;
-                const other = id === "preview" ? "code" : "preview";
-                setTab(other);
-                document.getElementById(`tab-${other}`)?.focus();
-              }}
-            ><Icon aria-hidden="true" />{label}</button>
-          ))}
-        </div>}
-        <div className="acts">
-          {p.repo && <a className="btn" href={p.repo.replace(/\.git$/, "")} target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" />GitHub</a>}
-          {p.live && <a className="btn solid" href={p.live} target="_blank" rel="noopener noreferrer">Visit site<FiArrowUpRight aria-hidden="true" /></a>}
-        </div>
-      </div>}
-      <div className="frame" id="proj-panel" {...(tabs.length > 1 && { role: "tabpanel", "aria-labelledby": `tab-${tab}` })}>
-          {tab === "preview"
-            ? <img key={p.slug} className="big" src={p.img} alt={`${p.name}, full screenshot`} style={{ viewTransitionName: "shot", backgroundImage: `url(${small(p.img)})` }} />
-            : <Clone repo={p.repo} />}
-      </div>
-      <div className="about">
-        <p>{p.desc}</p>
-        <div>
-          {p.stack.length > 0 && <><h4>Built with</h4><Stack keys={p.stack} /></>}
-          <h4>Tags</h4>
-          <p className="tags">{p.tags.join(", ")}</p>
-        </div>
-      </div>
-      <nav className="pager" aria-label="More projects">
-        <button type="button" onClick={() => onOpen(prev.slug)}><FiArrowLeft aria-hidden="true" /><span>Previous<strong>{prev.name}</strong></span></button>
-        <button type="button" onClick={() => onOpen(next.slug)}><span>Next<strong>{next.name}</strong></span><FiArrowRight aria-hidden="true" /></button>
-      </nav>
-    </article>
-  );
+/* The light in the section comes from whichever screenshot is on top. */
+function Glow({ img, paper }) {
+  const [layers, setLayers] = useState([img]);
+  useEffect(() => { setLayers((l) => (l[l.length - 1] === img ? l : [l[l.length - 1], img])); }, [img]);
+  return <div className="glow" style={{ "--paper": paper }} aria-hidden="true">{layers.map((src) => <img key={src} src={glow[src]} alt="" />)}</div>;
 }
 
 export default function Library() {
@@ -142,18 +66,19 @@ export default function Library() {
   const [morph, setMorph] = useState(null);
   const rootRef = useRef(null);
   const headRef = useRef(null);
-  const step = useStep(projects.length * 2, 2);
-  const reading = step < 0 ? null : projects[(step + 1) % projects.length];
+  const [view, setView] = useState("drawer");
+  const [front, setFront] = useState(slug ?? projects[0].slug);
   const searchRef = useRef(null);
   const current = projects.find((p) => p.slug === slug);
   const found = useMemo(() => projects.filter((p) => matches(p, q)), [q]);
   const shown = group === "All" ? found : found.filter((p) => p.group === group);
+  const top = current ?? shown.find((p) => p.slug === front) ?? shown[0] ?? projects[0];
 
   const show = useCallback((next, from) => {
     const swap = () => {
-      flushSync(() => setSlug(next));
-      const top = rootRef.current.getBoundingClientRect().top;
-      if (next || top < 0) rootRef.current.scrollIntoView({ behavior: "instant", block: "start" });
+      flushSync(() => { setSlug(next); setFront(next ?? from); });
+      const edge = rootRef.current.getBoundingClientRect().top;
+      if (next || edge < 0) rootRef.current.scrollIntoView({ behavior: "instant", block: "start" });
       if (next) headRef.current?.focus({ preventScroll: true });
       else rootRef.current.querySelector(`a[href="${PREFIX + from}"]`)?.focus({ preventScroll: true });
     };
@@ -199,7 +124,7 @@ export default function Library() {
 
   return (
     <section className="work" id="projects" aria-label="Projects">
-      <div className="deck"><Film name="cards" /></div>
+      <Glow img={top.img} paper={PAPER[top.group]} />
       <div className="lib wrap" ref={rootRef}>
       <aside className="side">
         <button type="button" className={slug ? "all" : "all on"} onClick={() => { setGroup("All"); setQ(""); open(null); }}><FiGrid aria-hidden="true" />All projects</button>
@@ -217,7 +142,8 @@ export default function Library() {
                 <ul>
                   {list.map((p) => (
                     <li key={p.slug}>
-                      <button type="button" className={p === reading ? "reading" : undefined} aria-current={p.slug === slug ? "page" : undefined} onClick={() => open(p.slug)}>{p.name}</button>
+                      <button type="button" className={p === top ? "reading" : undefined} style={{ "--paper": PAPER[g] }} aria-current={p.slug === slug ? "page" : undefined}
+                        onPointerEnter={(e) => { if (!slug && e.pointerType === "mouse") setFront(p.slug); }} onClick={() => open(p.slug)}>{p.name}</button>
                     </li>
                   ))}
                 </ul>
@@ -228,15 +154,23 @@ export default function Library() {
       </aside>
 
       <div className="main">
-        {current ? <Page key={current.slug} p={current} onOpen={open} headRef={headRef} /> : (
+        {current ? <Project key={current.slug} p={current} projects={projects} onOpen={open} headRef={headRef} paper={PAPER} small={small} /> : (
           <>
             <header className="lib-head">
               <div><Heading>Projects</Heading><p role="status">{shown.length === projects.length ? "From agent platforms to fine-tuned models." : `${shown.length} of ${projects.length}`}</p></div>
-              <div className="tabs" role="group" aria-label="Show a category">
-                {["All", ...groups].map((g) => <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
+              <div className="lib-tools">
+                <div className="tabs" role="group" aria-label="Show a category">
+                  {["All", ...groups].map((g) => <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
+                </div>
+                <div className="tabs views" role="group" aria-label="Layout">
+                  <button type="button" aria-pressed={view === "drawer"} onClick={() => setView("drawer")} aria-label="Card index"><FiLayers aria-hidden="true" /></button>
+                  <button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")} aria-label="All at once"><FiGrid aria-hidden="true" /></button>
+                </div>
               </div>
             </header>
-            {shown.length ? (
+            {shown.length ? view === "drawer" ? (
+              <Drawer projects={projects} shown={shown} front={top.slug} onFront={setFront} onOpen={open} paper={PAPER} small={small} morph={morph} />
+            ) : (
               <ul className="cards">{shown.map((p) => <Card key={p.slug} p={p} onOpen={open} morph={morph === p.slug} />)}</ul>
             ) : (
               <div className="none"><p>Nothing here matches “{q}”.</p><button type="button" className="btn" onClick={() => { setQ(""); setGroup("All"); }}>Show all projects</button></div>

@@ -17,6 +17,7 @@ function start() {
 }
 const subscribe = (f) => { subs.add(f); return () => subs.delete(f); };
 export const seconds = () => ((held || performance.now()) - base) / 1000;
+export const isPlaying = () => playing;
 export const usePlaying = () => useSyncExternalStore(subscribe, () => playing);
 
 export function toggleFilms() {
@@ -32,7 +33,8 @@ export function useStep(loop, length) {
   const [step, setStep] = useState(-1);
   useEffect(() => {
     if (!on) { setStep(-1); return undefined; }
-    const id = setInterval(() => anchored && setStep(Math.floor((seconds() % loop) / length)), 80);
+    /* If no film was allowed to start, run on the page's own time. */
+    const id = setInterval(() => (anchored || performance.now() > 5000) && setStep(Math.floor((seconds() % loop) / length)), 80);
     return () => clearInterval(id);
   }, [on, loop, length]);
   return step;
