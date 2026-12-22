@@ -43,8 +43,8 @@ button { background: none; border: 0; cursor: pointer; text-align: left; }
 .film, .film img, .film video { width: 100%; height: 100%; object-fit: cover; }
 .film video { position: absolute; inset: 0; opacity: 0; }
 .film video.rolling { opacity: 1; }
-/* in a low window the film loses its sky, not the table the clock stands on */
-.stage :is(img, video) { object-position: 50% 100%; }
+/* a low window takes from the top of the hero, where there is room, not from under the clock */
+.stage :is(img, video) { object-position: 50% 85%; }
 /* a section with its film running behind it */
 .scene { position: relative; isolation: isolate; }
 .scene > .bg { position: absolute; z-index: -2; inset: 0; }
@@ -71,11 +71,11 @@ kbd { min-width: 23px; height: 23px; display: grid; place-items: center; border-
 
 /* profile */
 .hero { padding-top: 6px; }
-.stage { position: relative; height: clamp(272px, 34vh, 311px); border-radius: 14px; overflow: hidden; background: #000; }
+.stage { position: relative; height: clamp(250px, 31vh, 275px); border-radius: 14px; overflow: hidden; background: #000; }
 .clock { --flap: 18px; position: absolute; z-index: 3; bottom: calc(100% + 9px); right: calc(var(--pad) + 16px); display: grid; justify-items: end; gap: 3px; }
 .clock-tiles { display: flex; gap: 6px; }
 .clock .split-flap-text { font-family: inherit; font-weight: 600; letter-spacing: 0; }
-.clock-place { font-size: 13px; color: var(--text); }
+.clock-place { font-size: 13px; font-weight: 500; color: #15101f; }
 .id { position: relative; z-index: 3; display: grid; grid-template-columns: auto max-content minmax(0, 1fr); gap: 0 27px; }
 .id .avatar { --side: 112px; margin: -44px 0 0 18px; height: fit-content; line-height: 0; border-radius: 12px; box-shadow: 0 0 0 6px var(--bg); background: var(--bg); }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -100,7 +100,7 @@ h1 { font-size: clamp(30px, 3.4vw, 40px); line-height: 1; letter-spacing: -.045e
 .links a:hover svg { color: var(--lilac); }
 
 /* projects: a library, in the light of the book that is showing its cover */
-.work { position: relative; isolation: isolate; margin-top: clamp(28px, 5vh, 48px); padding-bottom: 12px; }
+.work { position: relative; isolation: isolate; margin-top: clamp(12px, 2.6vh, 24px); padding-bottom: 12px; }
 .glow { background: radial-gradient(56% 46% at 56% 46%, color-mix(in srgb, var(--paper) 16%, transparent), transparent); position: absolute; z-index: -1; inset: 0; overflow: clip; pointer-events: none; mask-image: linear-gradient(transparent, #000 26% 60%, transparent); }
 .glow i { position: absolute; left: -14%; top: -4%; width: 134%; height: 104%; background-size: 100% 100%; opacity: .6; animation: dawn 1.1s ease both, drift 24s ease-in-out infinite alternate; }
 @keyframes dawn { from { opacity: 0; } }
@@ -309,7 +309,7 @@ footer button:hover, footer a:hover { color: var(--text); }
 @media (max-width: 860px) {
   .hunt span, .hunt kbd { display: none; }
   .hunt { padding: 0 12px; }
-  .stage { height: auto; aspect-ratio: 1920 / 700; }
+  .stage { height: auto; aspect-ratio: 1920 / 620; }
   .shelf { --tall: calc((var(--cover) - 14px) / 1.965 + 90px); }
   .clip { gap: 0 6px; padding: 0 5px 0 5px; font-size: 13px; }
   .clip.runs { padding-right: 22px; }
@@ -346,11 +346,11 @@ footer button:hover, footer a:hover { color: var(--text); }
   .films { width: 42px; height: 42px; }
   :root { --top: 54px; }
   .hero { padding-top: 0; }
-  .stage { aspect-ratio: 3 / 2; border-radius: 12px; }
+  .stage { aspect-ratio: 780 / 476; border-radius: 12px; }
   .id { gap: 0 16px; }
   .id .avatar { --side: 92px; margin: -42px 0 0 12px; }
   .clock { --flap: 16px; position: static; align-self: end; gap: 3px; }
-  .clock-place { color: var(--text-2); }
+  .clock-place { color: var(--text-2); font-weight: 400; }
   .id-name { grid-column: 1 / -1; padding-top: 11px; }
   h1 { font-size: 31px; }
   .role { margin-top: 7px; font-size: clamp(14px, 4.2vw, 15.5px); }

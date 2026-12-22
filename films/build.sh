@@ -4,7 +4,7 @@
 # A film that is already online needs a new name when it changes: browsers keep the old one for 30 days.
 set -e
 cd "$(dirname "$0")"; n=$1; P=../public/films; mkdir -p out; py=${PY:-python3}
-k=wide; size=1728:630; [ "$n" = verbs-sm ] && k=tall size=780:520
+k=wide; size=1728:558; still=49; [ "$n" = verbs-sm ] && k=tall size=780:476 still=42
 for q in 0 1 2 3; do $py hero.py $k part $q & done; wait
 for q in 0 1 2 3; do echo "file '$n.$q.mkv'"; done > out/$n.txt
 ffmpeg -v error -y -f concat -safe 0 -i out/$n.txt -c copy out/$n.mkv
@@ -14,4 +14,4 @@ ffmpeg -v error -y -i out/$n.mkv -an -vf scale=$size:flags=lanczos -c:v libsvtav
 ffmpeg -v error -y -i out/$n.mkv -vf scale=$size:flags=lanczos -frames:v 1 out/$n.png
 $py -c "
 from PIL import Image
-i=Image.open('out/$n.png').convert('RGB'); i.save('$P/$n.webp',quality=66,method=6); i.save('$P/$n.avif',quality=49,speed=2)"
+i=Image.open('out/$n.png').convert('RGB'); i.save('$P/$n.webp',quality=66,method=6); i.save('$P/$n.avif',quality=$still,speed=2)"

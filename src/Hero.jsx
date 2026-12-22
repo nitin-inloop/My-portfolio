@@ -62,7 +62,7 @@ export default function Hero() {
     <section className="hero" id="top">
       <div className="wrap">
         <div className="stage">
-          <Film name="verbs" width={1728} height={630} small={[780, 520]} />
+          <Film name="verbs" width={1728} height={558} small={[780, 476]} />
         </div>
       </div>
 
