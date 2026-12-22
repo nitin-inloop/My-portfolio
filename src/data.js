@@ -31,7 +31,7 @@ export const experience = [
     years: "2026 – Present",
     location: "",
     type: "Internship",
-    logo: "/experience/zappian-icon.webp",
+    logo: "/experience/zappian-arrow.webp",
     icon: "brain",
     tint: "#3096e1",
     detail:
