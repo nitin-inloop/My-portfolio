@@ -24,14 +24,14 @@ function plan(now) {
     const [a, b] = x.years.split("–");
     return { ...x, i, from: month(a, false, now), to: month(b, true, now), soft: /^\s*\d{4}\s*$/.test(a), on: /present/i.test(b), paper: PAPER[i % PAPER.length], when: [x.years, x.location, x.type].filter(Boolean).join(", ") };
   });
-  const dated = [...jobs].sort((a, b) => a.from - b.from || a.i - b.i);
-  const first = dated[0].from;
+  const first = Math.min(...jobs.map((j) => j.from));
   const span = Math.max(now, ...jobs.map((j) => j.to)) - first;
-  /* Jobs that overlap get their own row; ones that follow each other share it. */
+  /* From the top down in the order of the list. A job that overlaps none in the row above joins it. */
   const rows = [];
-  dated.forEach((j) => { const r = rows.find((q) => q[q.length - 1].to <= j.from); if (r) r.push(j); else rows.push([j]); });
+  jobs.forEach((j) => { const r = rows[rows.length - 1]; if (r?.every((q) => q.to <= j.from || j.to <= q.from)) r.push(j); else rows.push([j]); });
+  rows.forEach((r) => r.sort((a, b) => a.from - b.from));
   return {
-    jobs, rows, order: dated.map((j) => j.i),
+    jobs, rows,
     pct: (m) => (m - first) / span * 100,
     ticks: Array.from({ length: span }, (_, k) => first + k).filter((m) => m % 3 === 0 && (m === first || m - first > 1)),
   };
@@ -54,7 +54,7 @@ export default function Experience() {
   /* drawn as of the build first, then as of the visitor's month */
   const [now, setNow] = useState(() => thisMonth(new Date(__BUILT__)));
   useEffect(() => setNow(thisMonth(new Date())), []);
-  const { jobs, rows, order, pct, ticks } = useMemo(() => plan(now), [now]);
+  const { jobs, rows, pct, ticks } = useMemo(() => plan(now), [now]);
   const [open, setOpen] = useState(0);
   const [faces, setFaces] = useState([0, 1]);
   const [back, setBack] = useState(false);
@@ -87,7 +87,7 @@ export default function Experience() {
     setOver(i !== null);
     if (i !== null) hover.current = setTimeout(() => show(i), 120);
   };
-  const step = () => show(order[(order.indexOf(open) + 1) % order.length]);
+  const step = () => show((open + 1) % jobs.length);
 
   useEffect(() => {
     if (beat < 0 || !seen || !auto || over || !wide) { start.current = null; return; }
