@@ -399,16 +399,15 @@ footer button:hover, footer a:hover { color: var(--text); }
   .rows, .ticks, .xp-card { display: none; }
   .line { margin-top: -18px; }
   .walk { height: 76px; }
-  .needle { top: 76px; opacity: .3; }
+  .needle { display: none; }
   .stackd { display: block; position: relative; z-index: 1; border-top: 1px solid #f3f1ec66; }
-  .stackd > li { position: relative; border-bottom: 1px solid var(--line); background: #08070ae0; }
-  .stackd button { width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; align-items: center; gap: 0 12px; min-height: 60px; padding: 8px 2px 10px 0; }
+  .stackd > li { position: relative; border-bottom: 1px solid var(--line); }
+  .stackd button { width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr) 18px; align-items: center; gap: 0 12px; min-height: 60px; padding: 9px 2px 9px 0; }
   .stackd button img { grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 8px; }
   .stackd button strong { grid-column: 2; align-self: end; line-height: 1.25; }
   .stackd button span { grid-column: 2; align-self: start; font-size: 13px; line-height: 1.3; color: var(--text-2); }
   .stackd button svg { grid-area: 1 / 3 / 3; font-size: 18px; color: var(--text-2); transition: transform .35s var(--ease); }
   .stackd .on button svg { transform: rotate(45deg); }
-  .bit { position: absolute; left: 0; top: 58px; height: 3px; border-radius: 2px; background: var(--paper); }
   .xp-read { visibility: hidden; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s var(--ease), visibility .35s; }
   .xp-read > div { overflow: hidden; padding-left: 48px; }
   .xp-read p { padding-top: 9px; font-size: 14.5px; line-height: 1.5; text-wrap: pretty; }

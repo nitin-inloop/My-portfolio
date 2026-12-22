@@ -3,7 +3,8 @@ import gait from "./gait.json";
 import { useMedia, usePlaying } from "./Film.jsx";
 
 /* A figure in light strips, exposed again and again as it walks, after Marey's
-   photographs of 1883. It walks to wherever `to` points, from 0 to 1. */
+   photographs of 1883. It walks to wherever `to` points, from 0 to 1; on a phone
+   that is the space beside the heading. */
 const BONES = [[0, 6, 7, 8], [1, 11, 12], [0, 1, 2], [0, 3, 4, 5], [1, 9, 10]];
 const FRAMES = gait.frames;
 /* the frame with the feet together, to stand in */
@@ -31,7 +32,7 @@ export default function Walker({ to, mark }) {
     c.height = Math.round(h * dpr);
     const k = (h - 6) / TALL;
     /* the canvas hangs over the line at both ends, so nobody is cut off there */
-    const goal = pad + to * (w - 2 * pad);
+    const goal = pad + (phone ? 0.52 + to * 0.45 : to) * (w - 2 * pad);
     s.trail ??= [];
     if (s.w && s.w !== w) { s.x = s.x / s.w * w; s.trail = []; }
     s.w = w;

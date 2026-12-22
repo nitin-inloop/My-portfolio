@@ -136,11 +136,10 @@ export default function Experience() {
           {jobs.map((j) => {
             const on = j.i === open;
             return (
-              <li key={j.org} className={on ? "on" : undefined} style={{ "--paper": j.paper }}>
+              <li key={j.org} className={on ? "on" : undefined}>
                 <button type="button" aria-expanded={on} aria-controls={`xp-${j.i}`} onClick={() => { setAuto(false); show(on ? -1 : j.i); }}>
                   <img src={j.logo} alt="" width="48" height="48" loading="lazy" /><strong>{j.org}</strong><span>{j.role}</span><FiPlus aria-hidden="true" />
                 </button>
-                <i className="bit" style={place(j)} aria-hidden="true" />
                 <div className="xp-read" id={`xp-${j.i}`} inert={on ? undefined : ""}><div><p>{j.detail}</p><span>{j.when}</span></div></div>
               </li>
             );
