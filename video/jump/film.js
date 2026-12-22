@@ -20,7 +20,7 @@ export const make = async (st) => {
   const cam = ({ h, x = 0, y = 0, z = 0, yaw = 0, pitch = 0, roll = 0 }) => { const d = h * 1.7437, a = yaw * D, p = pitch * D; const eye = [x + d * sin(a) * cos(p), y + d * sin(p), z + d * cos(a) * cos(p)]; E.set(...eye); return { eye, at: [x, y, z], roll: roll * D, fov: 32 }; };
   const between = (a, b, t) => { const o = {}; for (const k of ["h", "x", "y", "z", "yaw", "pitch", "roll"]) { const p = a[k] ?? 0, q = b[k] ?? 0; o[k] = k === "h" ? exp(mix(Math.log(p), Math.log(q), t)) : mix(p, q, t); } return o; };
   const keys = (b, list) => { let c = list[0][1]; for (let i = 1; i < list.length; i++) { const [t, k, d = 1, e = io] = list[i]; if (b > t - d) c = between(c, k, e(lin(t - d, t, b))); } return c; };
-  const shake = (c, b, hits, k = 1) => { let s = 0; for (const t of hits) if (b >= t && b < t + 1) s += exp(-(b - t) * 9) * cos((b - t) * 38); c.y -= s * 0.012 * c.h * k; return c; };
+  const shake = (c, b, hits, k = 1) => { let s = 0; for (const t of hits) if (b >= t && b < t + 1) s += 1.5 * exp(-(b - t) * 7.5) * sin((b - t) * 21); c.y -= s * 0.012 * c.h * k; return c; };
   /* a man with the light his feet and hands leave behind */
   const SEG = 72, trail = (pf, b, from, len) => Array.from({ length: SEG + 1 }, (_, i) => pf(max(from, b - (i / SEG) * len)));
   const ribbons = (t, s, { feet = 0.07, hands = 0.026, a = 0.92, by = [0, 0, 0] } = {}) => { const w = (k) => (u) => { const p = t[round(u * SEG)][k]; return [p[0] + by[0], p[1] + by[1], p[2] + by[2]]; }; if (feet) { rib.add(w("TL"), E, feet, s[2], a); rib.add(w("TR"), E, feet, s[4], a); } if (hands) { rib.add(w("FL"), E, hands, s[0], a * 0.7); rib.add(w("FR"), E, hands, s[0], a * 0.7); } };
