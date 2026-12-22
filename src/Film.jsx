@@ -74,10 +74,20 @@ export default function Film({ name, phone = false, className = "", eager = fals
       if (!anchored) { base = performance.now() - v.currentTime * 1000; anchored = true; return; }
       /* Loops are a whole number of twelve seconds, even if a file is a frame short. */
       const d = Math.max(1, Math.round(v.duration / 12)) * 12;
-      let gap = (seconds() % d) - v.currentTime;
+      const goal = Math.min(seconds() % d, v.duration - 0.05);
+      let gap = goal - v.currentTime;
       if (gap > d / 2) gap -= d;
       if (gap < -d / 2) gap += d;
-      if (Math.abs(gap) > 0.7 && seeks < 4) { seeks += 1; v.currentTime = Math.min(seconds() % d, v.duration - 0.05); return; }
+      if (Math.abs(gap) > 0.7) {
+        const { seekable } = v;
+        if (seekable.length && seekable.end(seekable.length - 1) >= goal) {
+          if (seeks < 4) { seeks += 1; v.currentTime = goal; }
+          return;
+        }
+        /* Some hosts cannot jump inside a file, so run forward to the beat instead. */
+        v.playbackRate = Math.min(8, 1 + ((goal - v.currentTime + d) % d) / 0.4);
+        return;
+      }
       v.playbackRate = Math.abs(gap) > 0.05 ? 1 + Math.max(-0.15, Math.min(0.15, gap)) : 1;
     };
     const run = () => { if (seen && !document.hidden) v.play().then(align, () => {}); else v.pause(); };
