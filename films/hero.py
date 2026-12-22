@@ -2,12 +2,12 @@ import os,sys,subprocess
 os.environ['OMP_NUM_THREADS']='1'
 import warnings;warnings.filterwarnings('ignore')
 from eye import *
-from wing import Wing,BROAD,STRIP
+from eagle import Eagle,BROAD,STRIP
 cv2.setNumThreads(1)
 FPS=30;N=360
 def make(kind):
-    if kind=='wide': a,b,c=Neuron(576,620,cy=1324),Eye(664,620,cy=.565),Wing(680,620,**BROAD)
-    else: a,b,c=Neuron(390,244,cy=1675,scale=5.6),Eye(390,244,R=214,cy=.51),Wing(780,232,**STRIP)
+    if kind=='wide': a,b,c=Neuron(576,620,cy=1324),Eye(664,620,cy=.565),Eagle(680,620,**BROAD)
+    else: a,b,c=Neuron(390,244,cy=1675,scale=5.6),Eye(390,244,R=214,cy=.51),Eagle(780,232,**STRIP)
     def lit(t,s): return .86+.14*max(ease((u-s+.25)/.5)*(1-ease((u-s-3.75)/.5)) for u in(t-12,t,t+12))
     def f(t):
         A,B,C=(p.frame(t)*lit(t,s) for p,s in((a,0),(b,4),(c,8)))

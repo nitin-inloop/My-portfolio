@@ -7,7 +7,7 @@ Everything runs on one clock in `src/Film.jsx`, on a four second beat. The pause
 
 | Section | Made with | What happens |
 | --- | --- | --- |
-| Profile | film `verbs`, `verbs-sm` | a neuron fires, an eye opens and sees a runner, a butterfly takes flight |
+| Profile | film `verbs`, `verbs-sm` | a neuron fires, an eye opens and sees a runner, an eagle beats its wings |
 | Projects | `src/Shelf.jsx`, `src/Book.jsx`, CSS 3D | a shelf of books, one always turned to show its cover, the screenshot; opened, it is a book with pages that turn. On a phone the books lie in a pile |
 | Experience | `src/Experience.jsx`, `src/Walker.jsx`, canvas | a time line, every strip as long as the job was, with the degree running under all of them; a figure walks to the one being read, and the line at its feet leads down to the card. On a phone the jobs are a list |
 | Achievements | `src/Dust.jsx`, WebGL | each real logo leaves its tile as dust and is rebuilt large; the pointer scatters it |
