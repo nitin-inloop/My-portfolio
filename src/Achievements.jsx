@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Dust from "./Dust.jsx";
 import Heading from "./Heading.jsx";
-import { usePlaying, useStep } from "./Film.jsx";
+import { isPlaying, usePlaying, useStep } from "./Film.jsx";
 import FoldText from "./reactbits/FoldText.jsx";
 import { achievements } from "./data.js";
 
@@ -20,12 +20,14 @@ export default function Achievements() {
   const timer = useRef(0);
   useEffect(() => { if (beat >= 0 && held === null) setAuto(beat); }, [beat, held]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  /* while paused, the one last picked stays */
+  useEffect(() => { if (playing) setHeld(null); }, [playing]);
   const active = held ?? auto;
 
   const hold = (i, ms) => {
     clearTimeout(timer.current);
     setHeld(i);
-    if (ms) timer.current = setTimeout(() => setHeld(null), ms);
+    if (ms) timer.current = setTimeout(() => { if (isPlaying()) setHeld(null); }, ms);
   };
 
   return (

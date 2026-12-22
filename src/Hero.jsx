@@ -48,18 +48,20 @@ function Line({ text }) {
 
 export default function Hero() {
   const phone = useMedia("(max-width: 720px)");
-  const side = phone ? 116 : 176;
+  const side = phone ? 92 : 124;
   return (
     <section className="hero" id="top">
-      <div className="stage">
-        <Film name="hero" phone eager />
-        <Clock />
+      <div className="wrap">
+        <div className="stage">
+          <Film name="hero" phone eager />
+          <Clock />
+        </div>
       </div>
 
       <div className="id wrap">
         <div className="avatar">
           <FlipCard
-            width={side} height={side} radius={14} shadow={false} background="#b7a6f6" ariaLabel="Photo of Nitin, turn it over"
+            width={side} height={side} radius={12} shadow={false} background="#b7a6f6" ariaLabel="Photo of Nitin, turn it over"
             front={<img src={profile.photo} alt="Nitin at a laptop, running a live demo on the screen behind him" width="400" height="400" />}
             back={<img src="/art/nitin-print.webp" alt="" width="600" height="600" />}
           />

@@ -22,7 +22,7 @@ export default function Mail(props) {
   return (
     <FoldSend
       onSend={() => copy(profile.email)} onSuccess={open} onError={open}
-      label="Send an email" pendingLabel="Copying the address" successLabel="Email copied" retryLabel="Try again" width={178} height={48} radius={10} {...props}
+      label="Send an email" pendingLabel="Copying the address" successLabel="Email copied" retryLabel="Try again" width={158} height={42} radius={9} {...props}
     />
   );
 }

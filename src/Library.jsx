@@ -1,19 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { FiGrid, FiLayers, FiSearch, FiX } from "react-icons/fi";
-import Drawer from "./Drawer.jsx";
+import { FiArrowLeft, FiBook, FiGrid, FiSearch, FiX } from "react-icons/fi";
+import Book from "./Book.jsx";
 import Heading from "./Heading.jsx";
-import Project from "./Project.jsx";
+import Shelf, { inOrder } from "./Shelf.jsx";
 import PixelSwap from "./reactbits/PixelSwap.jsx";
 import { TECH } from "./techIcons.jsx";
 import { groups, projects } from "./data.js";
 import glow from "./glow.json";
 
-/* The projects, browsed the way reactbits.dev browses components. */
+/* The projects as a library: a shelf to browse, a book to read. */
 const PREFIX = "#projects/";
 /* Each group has its paper. */
 const PAPER = { Agents: "var(--lilac)", Products: "var(--bone)", "Open source": "var(--mint)", Models: "var(--sky)" };
 const small = (src) => src.replace(".webp", "-sm.webp");
+const order = inOrder(projects);
+const names = order.map((p) => p.slug);
 const fromHash = () => projects.find((p) => PREFIX + p.slug === window.location.hash)?.slug ?? null;
 /* Some embeds refuse history changes; the library still works without them. */
 const push = (hash) => { try { window.history.pushState(null, "", hash); } catch { /* stay on this address */ } };
@@ -66,7 +68,8 @@ export default function Library() {
   const [morph, setMorph] = useState(null);
   const rootRef = useRef(null);
   const headRef = useRef(null);
-  const [view, setView] = useState("drawer");
+  const [view, setView] = useState("shelf");
+  const [turn, setTurn] = useState(0);
   const [front, setFront] = useState(slug ?? projects[0].slug);
   const searchRef = useRef(null);
   const current = projects.find((p) => p.slug === slug);
@@ -74,27 +77,28 @@ export default function Library() {
   const shown = group === "All" ? found : found.filter((p) => p.group === group);
   const top = current ?? shown.find((p) => p.slug === front) ?? shown[0] ?? projects[0];
 
-  const show = useCallback((next, from) => {
+  const show = useCallback((next, from, way = 0) => {
     const swap = () => {
-      flushSync(() => { setSlug(next); setFront(next ?? from); });
+      flushSync(() => { setTurn(way); setSlug(next); setFront(next ?? from); });
       const edge = rootRef.current.getBoundingClientRect().top;
       if (next || edge < 0) rootRef.current.scrollIntoView({ behavior: "instant", block: "start" });
       if (next) headRef.current?.focus({ preventScroll: true });
       else rootRef.current.querySelector(`a[href="${PREFIX + from}"]`)?.focus({ preventScroll: true });
     };
-    if (!document.startViewTransition || calm()) return swap();
+    /* from page to page the book turns a sheet by itself */
+    if ((next && from) || !document.startViewTransition || calm()) return swap();
     flushSync(() => setMorph(next ?? from));
     document.startViewTransition(swap).finished.finally(() => setMorph(null));
   }, []);
 
-  const open = useCallback((next) => {
+  const open = useCallback((next, way) => {
     if (next === slug) return;
     push(next ? PREFIX + next : "#projects");
-    show(next, slug);
+    show(next, slug, way);
   }, [slug, show]);
 
   useEffect(() => {
-    const back = () => { const next = fromHash(); if (next !== slug) show(next, slug); };
+    const back = () => { const next = fromHash(); if (next !== slug) show(next, slug, next && slug ? Math.sign(names.indexOf(next) - names.indexOf(slug)) : 0); };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, [slug, show]);
@@ -126,58 +130,32 @@ export default function Library() {
     <section className="work" id="projects" aria-label="Projects">
       <Glow img={top.img} paper={PAPER[top.group]} />
       <div className="lib wrap" ref={rootRef}>
-      <aside className="side">
-        <button type="button" className={slug ? "all" : "all on"} onClick={() => { setGroup("All"); setQ(""); open(null); }}><FiGrid aria-hidden="true" />All projects</button>
-        <label className="find">
-          <FiSearch aria-hidden="true" />
-          <input ref={searchRef} type="search" value={q} onChange={(e) => search(e.target.value)} placeholder={`Filter ${projects.length} projects`} aria-label="Filter projects" />
-          {q ? <button type="button" onClick={() => { setQ(""); searchRef.current?.focus(); }} aria-label="Clear filter"><FiX aria-hidden="true" /></button> : <kbd aria-hidden="true">/</kbd>}
-        </label>
-        <nav className="tree" aria-label="Project list">
-          {groups.map((g) => {
-            const list = found.filter((p) => p.group === g);
-            return list.length > 0 && (
-              <div key={g}>
-                <h3><i style={{ background: PAPER[g] }} aria-hidden="true" />{g}</h3>
-                <ul>
-                  {list.map((p) => (
-                    <li key={p.slug}>
-                      <button type="button" className={p === top ? "reading" : undefined} style={{ "--paper": PAPER[g] }} aria-current={p.slug === slug ? "page" : undefined}
-                        onPointerEnter={(e) => { if (!slug && e.pointerType === "mouse") setFront(p.slug); }} onClick={() => open(p.slug)}>{p.name}</button>
-                    </li>
-                  ))}
-                </ul>
+        <header className={current ? "lib-head reading" : "lib-head"}>
+          {current ? <button type="button" className="back" onClick={() => open(null)}><FiArrowLeft aria-hidden="true" />All projects</button>
+            : <div className="lib-title"><Heading>Projects</Heading><p role="status">{shown.length === projects.length ? "From agent platforms to fine-tuned models." : `${shown.length} of ${projects.length}`}</p></div>}
+          <div className="lib-tools">
+            <label className="find">
+              <FiSearch aria-hidden="true" />
+              <input ref={searchRef} type="search" value={q} onChange={(e) => search(e.target.value)} placeholder={`Filter ${projects.length} projects`} aria-label="Filter projects" />
+              {q ? <button type="button" onClick={() => { setQ(""); searchRef.current?.focus(); }} aria-label="Clear filter"><FiX aria-hidden="true" /></button> : <kbd aria-hidden="true">/</kbd>}
+            </label>
+            {!current && <>
+              <div className="tabs" role="group" aria-label="Show a category">
+                {["All", ...groups].map((g) => <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
               </div>
-            );
-          })}
-        </nav>
-      </aside>
-
-      <div className="main">
-        {current ? <Project key={current.slug} p={current} projects={projects} onOpen={open} headRef={headRef} paper={PAPER} small={small} /> : (
-          <>
-            <header className="lib-head">
-              <div><Heading>Projects</Heading><p role="status">{shown.length === projects.length ? "From agent platforms to fine-tuned models." : `${shown.length} of ${projects.length}`}</p></div>
-              <div className="lib-tools">
-                <div className="tabs" role="group" aria-label="Show a category">
-                  {["All", ...groups].map((g) => <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
-                </div>
-                <div className="tabs views" role="group" aria-label="Layout">
-                  <button type="button" aria-pressed={view === "drawer"} onClick={() => setView("drawer")} aria-label="Card index"><FiLayers aria-hidden="true" /></button>
-                  <button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")} aria-label="All at once"><FiGrid aria-hidden="true" /></button>
-                </div>
+              <div className="tabs views" role="group" aria-label="Layout">
+                <button type="button" aria-pressed={view === "shelf"} onClick={() => setView("shelf")} aria-label="Shelf"><FiBook aria-hidden="true" /></button>
+                <button type="button" aria-pressed={view === "grid"} onClick={() => setView("grid")} aria-label="All at once"><FiGrid aria-hidden="true" /></button>
               </div>
-            </header>
-            {shown.length ? view === "drawer" ? (
-              <Drawer projects={projects} shown={shown} front={top.slug} onFront={setFront} onOpen={open} paper={PAPER} small={small} morph={morph} />
-            ) : (
-              <ul className="cards">{shown.map((p) => <Card key={p.slug} p={p} onOpen={open} morph={morph === p.slug} />)}</ul>
-            ) : (
-              <div className="none"><p>Nothing here matches “{q}”.</p><button type="button" className="btn" onClick={() => { setQ(""); setGroup("All"); }}>Show all projects</button></div>
-            )}
-          </>
-        )}
-      </div>
+            </>}
+          </div>
+        </header>
+        <div className="main">
+          {current ? <Book p={current} order={order} turn={turn} onOpen={open} headRef={headRef} paper={PAPER} small={small} />
+            : !shown.length ? <div className="none"><p>Nothing here matches “{q}”.</p><button type="button" className="btn" onClick={() => { setQ(""); setGroup("All"); }}>Show all projects</button></div>
+            : view === "shelf" ? <Shelf projects={projects} shown={shown} front={top.slug} onFront={setFront} onOpen={open} small={small} morph={morph} />
+            : <ul className="cards">{shown.map((p) => <Card key={p.slug} p={p} onOpen={open} morph={morph === p.slug} />)}</ul>}
+        </div>
       </div>
     </section>
   );

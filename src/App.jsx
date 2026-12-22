@@ -57,7 +57,7 @@ export default function App() {
           <Crossing />
           <div className="wrap">
             <Heading splitBy="word" hoverRefold>{quote}</Heading>
-            <Mail background="#f3f1ec" color="#0b0a0d" successColor="#1d7a3a" errorColor="#b3261e" width={196} height={54} />
+            <Mail background="#f3f1ec" color="#0b0a0d" successColor="#1d7a3a" errorColor="#b3261e" width={168} height={46} />
           </div>
           <Mascot />
         </section>

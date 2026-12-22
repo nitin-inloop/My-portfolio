@@ -8,8 +8,8 @@ Everything runs on one clock in `src/Film.jsx`, on a four second beat. The pause
 | Section | Made with | What happens |
 | --- | --- | --- |
 | Profile | film `hero`, `hero-sm` | a neuron fires, an eye opens and sees a runner, two hands touch |
-| Projects | `src/Drawer.jsx`, CSS 3D | a card index, one card per project, lit by the colours of the screenshot in front |
-| Experience | film `walk` | a motion-capture figure walks, runs, leaps |
+| Projects | `src/Shelf.jsx`, `src/Book.jsx`, CSS 3D | a shelf of books, one always turned to show its cover, the screenshot; opened, it is a book with pages that turn. On a phone the books lie in a pile |
+| Experience | `src/Experience.jsx`, `src/Walker.jsx`, canvas | a time line, every strip as long as the job was; a figure walks to the one being read and leaves its steps behind it |
 | Achievements | `src/Dust.jsx`, WebGL | each real logo leaves its tile as dust and is rebuilt large; the pointer scatters it |
 | Close | `src/Crossing.jsx`, WebGL | a figure walks from land drawn in line into dust that settles as they arrive; the pointer settles it early |
 
@@ -30,23 +30,27 @@ Four papers over ink black. A project group always has the same paper.
 | `--ink` | `#15101f` | text on paper |
 
 ## Shape
-A file card with a tab: cut at the top left, sloped at the right. Used for the drawer, the project folder with its Preview and Code tabs, the cards that lead to the next project, and the experience card.
+Books: cloth spines with two rules and the main tool as the mark at the foot, cream pages, a cover in the group's colour. Loose cards, in the grid and in Experience, are cut at the top left.
 
 ## Type
-Albert Sans everywhere, weight 400 to 600, tight tracking on headings.
+Albert Sans everywhere, weight 400 to 600, tight tracking on headings. Small on purpose: text 15 px, small text 13 to 14 px, section titles 28 to 40 px, the name up to 44 px, the quote up to 36 px. Only the rank in Achievements is larger. Content is 1088 px wide.
 
 ## Components
 From React Bits, in `src/reactbits` with their licence.
 
 - `FlipCard`: the experience card and the profile photo
 - `FoldSend`: "Send an email". It copies the address, then opens the mail app
-- `FoldText`: the name, section and project titles, ranks and closing line
+- `FoldText`: the name, section titles, ranks and closing line
 - `PixelSwap`: project cards on hover, in the grid view
 - `SplitFlapText`: the clock
 
 ## Adding a project
 1. Add an entry to `projects` in `src/data.js` with a `slug` and a `group`, plus `name.webp` (about 1800 wide) and `name-sm.webp` (640 wide) in `public/projects`.
-2. Run `python3 films/glow.py` to give it its light. It reads the small screenshot and rewrites `src/glow.json`.
+2. In `src/Shelf.jsx` a book takes its cloth from its group (`CLOTH`) and its size from its place (`WIDE`, `TALL`); add a value if there are more than twelve.
+3. Run `python3 films/glow.py` to give it its light. It reads the small screenshot and rewrites `src/glow.json`.
+
+## Adding a job
+Add an entry to `experience` in `src/data.js`. The strip is read from `years` (`Mar 2026 – Present`). Without a year the job stands under the line.
 
 ## Adding an achievement
 Add an entry to `achievements` in `src/data.js` with a 320 px square logo in `public/achievements`, and a 512 px version with a transparent background under the same name in `public/dust`. That one is what the dust is made from.
