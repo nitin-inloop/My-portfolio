@@ -1,11 +1,11 @@
-import { lazy, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { FaGithub, FaLinkedinIn, FaRegFileLines, FaXTwitter } from "react-icons/fa6";
-import Fx, { useMedia } from "./Fx.jsx";
+import Film, { useMedia, useStep } from "./Film.jsx";
+import Mail from "./Mail.jsx";
+import FlipCard from "./reactbits/FlipCard.jsx";
+import FoldText from "./reactbits/FoldText.jsx";
 import SplitFlapText from "./reactbits/SplitFlapText.jsx";
 import { profile, bio } from "./data.js";
-
-const DitherVeil = lazy(() => import("./reactbits/DitherVeil.jsx"));
-const CrystalizedBall = lazy(() => import("./reactbits/CrystalizedBall.jsx"));
 
 const links = [
   { href: profile.github, label: "GitHub", Icon: FaGithub },
@@ -27,7 +27,7 @@ function Clock() {
         {parts.map((p, i) => (
           <SplitFlapText
             key={i} text={p} padTo={2} loop={false} charset="numeric" flipsPerChar={0} flipDuration={0.34} stagger={0.08}
-            fontSize="var(--flap)" gap={3} tileRadius={6} tileColor="#0e1512" textColor="#7dff95" depth={0.8}
+            fontSize="var(--flap)" gap={3} tileRadius={6} tileColor="#141216" textColor="#f1eee6" depth={0.8}
           />
         ))}
       </span>
@@ -36,42 +36,50 @@ function Clock() {
   );
 }
 
+/* The three panels of the film are these three words, and each word lights up
+   while its panel is the one moving. */
+const VERBS = ["reason", "perceive", "act"];
+function Line({ text }) {
+  const beat = useStep(12, 4);
+  return text.split(/\b(reason|perceive|act)\b/).map((part, i) => (
+    VERBS.includes(part) ? <span key={i} className={VERBS[beat] === part ? "verb lit" : "verb"}>{part}</span> : part
+  ));
+}
+
 export default function Hero() {
   const phone = useMedia("(max-width: 720px)");
-  const hands = phone ? "/art/hands-sm.webp" : "/art/hands.webp";
+  const side = phone ? 116 : 176;
   return (
     <section className="hero" id="top">
-      <div className="banner">
-        <Fx className="veil" fallback={<img src={hands} alt="" />}>
-          <DitherVeil
-            key={hands} src={hands} fit="cover" pattern="floyd" pixelSize={phone ? 1.5 : 2} palette="duotone" inkColor="#000000" paperColor="#46e05f"
-            contrast={1.2} brightness={0.06} revealRadius={phone ? 90 : 170} softness={0.75} linger={1.6} wander
-          />
-        </Fx>
-        <Fx className="orb">
-          <CrystalizedBall preset="nebula" color="#8f7dff" size={0.74} glow={0.9} sparks={0.9} hoverStrength={1} />
-        </Fx>
+      <div className="stage">
+        <Film name="hero" phone eager />
         <Clock />
       </div>
 
-      <div className="id">
-        <img className="avatar" src={profile.photo} alt="Nitin at a laptop, running a live demo on the screen behind him" width="400" height="400" />
+      <div className="id wrap">
+        <div className="avatar">
+          <FlipCard
+            width={side} height={side} radius={14} shadow={false} background="#b7a6f6" ariaLabel="Photo of Nitin, turn it over"
+            front={<img src={profile.photo} alt="Nitin at a laptop, running a live demo on the screen behind him" width="400" height="400" />}
+            back={<img src="/art/nitin-print.webp" alt="" width="600" height="600" />}
+          />
+        </div>
         <div className="id-name">
           <h1>
-            {profile.name}
+            <FoldText text={profile.name} trigger="mount" duration={0.8} stagger={0.028} fontSize="inherit" fontWeight="inherit" color="currentColor" />
             <svg className="badge" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="currentColor" d="M12 1.500l2.600 2.100 3.300-.4 1.200 3.100 3.100 1.200-.4 3.300L23.900 13l-2.100 2.600.4 3.300-3.100 1.200-1.200 3.100-3.300-.4L12 24.900l-2.600-2.100-3.300.4-1.200-3.100-3.100-1.200.4-3.300L.1 13l2.100-2.600-.4-3.300 3.100-1.200 1.200-3.100 3.300.4z" transform="translate(0 -1.200)" />
-              <path d="M7.400 12.200l3.200 3.200 6-6.400" fill="none" stroke="#04120a" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M7.400 12.200l3.200 3.200 6-6.400" fill="none" stroke="#000" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </h1>
           <p className="role">{profile.role}</p>
           <p className="live"><i aria-hidden="true" />{profile.available}</p>
         </div>
         <div className="id-more">
-          {bio.map((b) => <p key={b.text} className={b.strong ? "strong" : undefined}>{b.text}</p>)}
+          {bio.map((b) => <p key={b.text} className={b.strong ? "strong" : undefined}><Line text={b.text} /></p>)}
           <div className="cta">
             <a className="btn solid" href="#projects">My work</a>
-            <a className="btn" href={`mailto:${profile.email}`}>Send an email</a>
+            <Mail />
           </div>
           <ul className="links">
             {links.map(({ href, label, Icon }) => (

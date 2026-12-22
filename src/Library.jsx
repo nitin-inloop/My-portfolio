@@ -2,14 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { FaGithub } from "react-icons/fa6";
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiCheck, FiCode, FiCopy, FiEye, FiGrid, FiSearch, FiX } from "react-icons/fi";
-import BorderGlow from "./reactbits/BorderGlow.jsx";
+import Film, { useStep } from "./Film.jsx";
+import Heading from "./Heading.jsx";
 import PixelSwap from "./reactbits/PixelSwap.jsx";
 import { TECH } from "./techIcons.jsx";
 import { groups, projects } from "./data.js";
 
 /* The projects, browsed the way reactbits.dev browses components. */
 const PREFIX = "#projects/";
-const glow = { glowColor: "131 72 60", colors: ["#46e05f", "#9a8cff", "#1f8fff"], backgroundColor: "#0c0e0f", glowRadius: 28, fillOpacity: 0.25 };
+/* Each group has its paper, the same one its cards are printed on in the film. */
+const PAPER = { Agents: "var(--lilac)", Products: "var(--bone)", "Open source": "var(--mint)", Models: "var(--sky)" };
 const small = (src) => src.replace(".webp", "-sm.webp");
 const fromHash = () => projects.find((p) => PREFIX + p.slug === window.location.hash)?.slug ?? null;
 /* Some embeds refuse history changes; the library still works without them. */
@@ -42,21 +44,19 @@ function Card({ p, onOpen, morph }) {
         onPointerEnter={(e) => e.pointerType === "mouse" && setHot(true)} onPointerLeave={() => setHot(false)}
         onFocus={(e) => e.currentTarget.matches(":focus-visible") && setHot(true)} onBlur={() => setHot(false)}
       >
-        <BorderGlow {...glow} borderRadius={20}>
           <span className="shot" style={morph ? { viewTransitionName: "shot" } : undefined}>
             <PixelSwap
               active={hot} trigger="none" intro={false} pattern="diagonal" pixelSize={22} duration={260} pixelDuration={220} bounce={0} aspectRatio="1.965"
               firstContent={<img src={small(p.img)} alt={`${p.name} screenshot`} loading="lazy" />}
               secondContent={
-                <span className="flip">
+                <span className="flip" style={{ background: PAPER[p.group] }}>
                   <span>{p.line}</span>
-                  <span className="flip-stack">{p.stack.slice(0, 6).map((k) => { const t = TECH[k]; return t && <t.Icon key={k} style={{ color: t.color }} />; })}</span>
+                  <span className="flip-stack">{p.stack.slice(0, 6).map((k) => { const t = TECH[k]; return t && <t.Icon key={k} />; })}</span>
                 </span>
               }
             />
           </span>
-          <span className="card-text"><strong>{p.name}</strong>{p.isNew ? <em>New</em> : <span>{p.status === "Award" ? "NASA winner" : p.group}</span>}</span>
-        </BorderGlow>
+          <span className="card-text"><strong>{p.name}</strong><span>{p.status === "Award" ? "NASA winner" : p.group}</span></span>
       </a>
     </li>
   );
@@ -115,11 +115,9 @@ function Page({ p, onOpen, headRef }) {
         </div>
       </div>}
       <div className="frame" id="proj-panel" {...(tabs.length > 1 && { role: "tabpanel", "aria-labelledby": `tab-${tab}` })}>
-        <BorderGlow {...glow} borderRadius={24}>
           {tab === "preview"
             ? <img key={p.slug} className="big" src={p.img} alt={`${p.name}, full screenshot`} style={{ viewTransitionName: "shot", backgroundImage: `url(${small(p.img)})` }} />
             : <Clone repo={p.repo} />}
-        </BorderGlow>
       </div>
       <div className="about">
         <p>{p.desc}</p>
@@ -144,6 +142,8 @@ export default function Library() {
   const [morph, setMorph] = useState(null);
   const rootRef = useRef(null);
   const headRef = useRef(null);
+  const step = useStep(projects.length * 2, 2);
+  const reading = step < 0 ? null : projects[(step + 1) % projects.length];
   const searchRef = useRef(null);
   const current = projects.find((p) => p.slug === slug);
   const found = useMemo(() => projects.filter((p) => matches(p, q)), [q]);
@@ -198,7 +198,9 @@ export default function Library() {
   };
 
   return (
-    <section className="lib" id="projects" ref={rootRef} aria-label="Projects">
+    <section className="work" id="projects" aria-label="Projects">
+      <div className="deck"><Film name="cards" /></div>
+      <div className="lib wrap" ref={rootRef}>
       <aside className="side">
         <button type="button" className={slug ? "all" : "all on"} onClick={() => { setGroup("All"); setQ(""); open(null); }}><FiGrid aria-hidden="true" />All projects</button>
         <label className="find">
@@ -211,11 +213,11 @@ export default function Library() {
             const list = found.filter((p) => p.group === g);
             return list.length > 0 && (
               <div key={g}>
-                <h3>{g}</h3>
+                <h3><i style={{ background: PAPER[g] }} aria-hidden="true" />{g}</h3>
                 <ul>
                   {list.map((p) => (
                     <li key={p.slug}>
-                      <button type="button" aria-current={p.slug === slug ? "page" : undefined} onClick={() => open(p.slug)}>{p.name}{p.isNew && <em>New</em>}</button>
+                      <button type="button" className={p === reading ? "reading" : undefined} aria-current={p.slug === slug ? "page" : undefined} onClick={() => open(p.slug)}>{p.name}</button>
                     </li>
                   ))}
                 </ul>
@@ -229,7 +231,7 @@ export default function Library() {
         {current ? <Page key={current.slug} p={current} onOpen={open} headRef={headRef} /> : (
           <>
             <header className="lib-head">
-              <div><h2>Projects</h2><p role="status">{shown.length === projects.length ? "From agent platforms to fine-tuned models." : `${shown.length} of ${projects.length}`}</p></div>
+              <div><Heading>Projects</Heading><p role="status">{shown.length === projects.length ? "From agent platforms to fine-tuned models." : `${shown.length} of ${projects.length}`}</p></div>
               <div className="tabs" role="group" aria-label="Show a category">
                 {["All", ...groups].map((g) => <button key={g} type="button" aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
               </div>
@@ -241,6 +243,7 @@ export default function Library() {
             )}
           </>
         )}
+      </div>
       </div>
     </section>
   );

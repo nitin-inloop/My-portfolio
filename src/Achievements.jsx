@@ -1,25 +1,26 @@
-import { lazy } from "react";
-import Fx from "./Fx.jsx";
+import Film from "./Film.jsx";
+import Heading from "./Heading.jsx";
 import { achievements } from "./data.js";
-
-const HoloCard = lazy(() => import("./reactbits/HoloCard.jsx"));
-const FOIL = ["stars", "glitter", "glitter", "glitter", "glitter"];
 
 export default function Achievements() {
   return (
-    <section className="wins" id="achievements">
-      <h2>Achievements</h2>
-      <ul tabIndex={0} aria-label="Achievements, scrolls sideways on small screens">
-        {achievements.map((a, i) => (
-          <li key={a.title}>
-            <Fx className="foil" fallback={<img src={a.card} alt={a.rank} width="640" height="895" loading="lazy" />}>
-              <HoloCard image={a.card} alt={a.rank} preset={FOIL[i]} width={400} radius={18} intensity={0.32} edgeSparkle={0.8} glare={0.12} frame={0} tiltMax={12} style={{ width: "100%" }} />
-            </Fx>
-            <h3>{a.title}</h3>
-            <p>{a.note.replace(" · ", ", ")}</p>
-          </li>
-        ))}
-      </ul>
+    <section className="wins scene" id="achievements">
+      <Film name="launch" className="bg" />
+      <div className="wrap">
+        <Heading>Achievements</Heading>
+        <ul>
+          {achievements.map((a) => (
+            <li key={a.title}>
+              <img src={a.logo} alt="" width="320" height="320" loading="lazy" />
+              <div>
+                <h3>{a.title}</h3>
+                <p>{a.note.replace(" · ", ", ")}</p>
+              </div>
+              <strong>{a.rank}</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }
