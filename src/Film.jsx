@@ -112,7 +112,7 @@ export default function Film({ name, width, height, small }) {
         <img src={`/films/${name}.webp`} alt="" width={width} height={height} fetchpriority="high" />
       </picture>
       {ready && (on || live) && (
-        <video ref={ref} key={file} className={live === file ? "live" : undefined} muted loop playsInline disablePictureInPicture preload="auto" tabIndex={-1} onPlaying={() => setLive(file)}>
+        <video ref={ref} key={file} className={live === file ? "rolling" : undefined} muted loop playsInline disablePictureInPicture preload="auto" tabIndex={-1} onPlaying={() => setLive(file)}>
           <source src={`${file}.mp4`} type='video/mp4; codecs="avc1.640028"' />
           <source src={`${file}-av1.mp4`} type='video/mp4; codecs="av01.0.08M.08"' />
         </video>

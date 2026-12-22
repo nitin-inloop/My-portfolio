@@ -7,7 +7,7 @@ Everything runs on one clock in `src/Film.jsx`, on a four second beat. The pause
 
 | Section | Made with | What happens |
 | --- | --- | --- |
-| Profile | film `hero`, `hero-sm` | a neuron fires, an eye opens and sees a runner, two hands touch |
+| Profile | film `verbs`, `verbs-sm` | a neuron fires, an eye opens and sees a runner, a robot arm stacks its last block |
 | Projects | `src/Shelf.jsx`, `src/Book.jsx`, CSS 3D | a shelf of books, one always turned to show its cover, the screenshot; opened, it is a book with pages that turn. On a phone the books lie in a pile |
 | Experience | `src/Experience.jsx`, `src/Walker.jsx`, canvas | a time line, every strip as long as the job was, with the degree running under all of them; a figure walks to the one being read, and the line at its feet leads down to the card. On a phone the jobs are a list |
 | Achievements | `src/Dust.jsx`, WebGL | each real logo leaves its tile as dust and is rebuilt large; the pointer scatters it |
@@ -21,6 +21,7 @@ Everything runs on one clock in `src/Film.jsx`, on a four second beat. The pause
 - `App` and `Hero` must not redraw from above: a sleeping section that is touched gets thrown away and drawn again.
 - What a section shows first must be the same in the build and in the browser. Dates, the clock, screen width and saved settings come in afterwards, in an effect or through `useMedia`.
 - Every picture has a `width` and a `height`.
+- Browsers keep pictures and films for 30 days (`vercel.json`), so a changed one needs a new file name.
 
 ## Colour
 Four papers over ink black. A project group always has the same paper.
