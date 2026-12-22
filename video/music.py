@@ -235,7 +235,7 @@ at = 17.0
 for d in (0.75, 0.75, 0.5, 0.5, 0.5, 0.5, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25): at += d; x = page(); fx.add(x, at - 0.17, 0.42, 0.25); room.add(x, at - 0.17, 0.12)
 swell(22.0, 0.9, 0.2, (700, 8000)); hit(22.0, 0.6)
 for i, at in enumerate(np.arange(22.05, 25.0, 0.245)): x = book(105 if i % 2 else 92); fx.add(x, at, 0.17, -0.5 + (at - 22) / 3); room.add(x, at, 0.1)
-JOBS = [22.05, 22.442, 22.582, 23.28, 23.28, 23.559, 23.838]                  # STEPS in src/scenes/Experience.jsx
+JOBS = [22.05, 22.5, 23.0, 23.5, 24.0, 24.25, 24.5]                          # STEPS in src/scenes/Experience.jsx
 for i, at in enumerate(JOBS): x = bell(note(["D5", "F5", "G5", "A5", "C6", "D6", "F6"][i]), 0.9); echo(x, at, 0.11, -0.5 + i * 0.15, n=1); fx.add(tick(1200), at, 0.12)
 dust = sweep(0.75, 1200, 9000, peak=0.6, q=1.6)
 fx.add(dust, 25.6, 0.24); hall.add(dust, 25.6, 0.08); swell(26.0, 0.5, 0.22, (400, 6000))

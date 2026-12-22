@@ -19,6 +19,8 @@ export const LEFT = 80;
 /* the film proper starts when the eye opens, at 0; the voice speaks before that, from -PRE */
 export const PRE = cues.pre;
 export const END = cues.end;
+/* the cut without the voice stays on its last picture this much longer, while the song fades */
+export const HOLD = cues.hold;
 export const URL_TEXT = "https://nitin.vision";
 
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));

@@ -1,40 +1,40 @@
 """Pictures of the whole film, and the finished files.
-python3 render.py frames          every frame, and eight per frame where things move fast (goes on where it stopped)
-python3 render.py film            lays the eight over each other, as a shutter does, and joins picture and sound"""
+python3 render.py frames          every frame, and eight per frame where things move fast (draws only those that are not there yet)
+python3 render.py film            lays the eight over each other, as a shutter does, and joins picture and sound
+python3 render.py master          the same 4:5 picture alone, close to lossless and with the longer end, to cut the small files from"""
 import glob, json, os, re, subprocess, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 OUT = os.environ.get("OUT", "out"); FPS = 60; SUBS = 8
-CUES = json.load(open("src/cues.json")); PRE, END = CUES["pre"], CUES["end"]; HEAD = round(PRE * FPS); LAST = HEAD + round(END * FPS) - 1
+CUES = json.load(open("src/cues.json")); PRE, END = CUES["pre"], CUES["end"]; HEAD = round(PRE * FPS); LAST = HEAD + round(END * FPS) - 1; HELD = LAST + round(CUES["hold"] * FPS)
 frame = lambda t: HEAD + round(t * FPS)      # times are the film's: the eye opens at 0, after the voice
 BROWSER = os.environ.get("BROWSER")
-FAST = [(-PRE, 0), (1.86, 3.3), (4.98, 6.0), (6.5, 7.3), (7.83, 8.0), (9.6, 10.8), (11.5, 14.7), (14.92, 15.38), (15.42, 17.6), (17.6, 17.84), (18.26, 18.6), (18.76, 19.1), (19.26, 19.6), (19.76, 20.1), (20.26, 23.55), (32.0, 32.95)]
+FAST = [(-PRE, 0), (1.86, 3.3), (4.98, 6.0), (6.5, 7.3), (7.83, 8.0), (9.6, 10.8), (11.5, 14.7), (14.92, 15.38), (15.42, 17.6), (17.6, 17.84), (18.26, 18.6), (18.76, 19.1), (19.26, 19.6), (19.76, 20.1), (20.26, 25.0), (25.6, 26.0), (32.0, 32.95)]
 LOOP = END - 0.35; GLOW = [(-PRE, 0), (25.7, 32.4)]
 GRAIN = np.round(np.random.default_rng(3).normal(0, 1.7, (2320, 1480, 1))).astype("i2")
 
 def jobs():
+    """the frames that are still missing, in runs"""
+    want = {("film", 0): range(0, HELD + 1), **{("film", s): [n for a, b in FAST for n in range(frame(a), frame(b))] for s in range(1, SUBS)}, **{("loop", s): range(frame(LOOP), LAST + 1) for s in range(SUBS)}}
     j = []
-    for a, z in ((0, HEAD), (HEAD, LAST + 1)):
-        for c in range(a, z, 120): j.append((c, min(z, c + 120) - 1, 0, False))
-    for s in range(1, SUBS):
-        for a, b in FAST:
-            a, b = frame(a), frame(b) - 1
-            for c in range(a, b + 1, 150): j.append((c, min(b, c + 149), s, False))
-    for s in range(SUBS): j.append((frame(LOOP), LAST, s, True))
+    for (kind, s), ns in want.items():
+        run = []
+        for n in [n for n in ns if not os.path.exists(f"{OUT}/{kind}-{s}/{n:04d}.jpg")] + [None]:
+            if run and (n != run[-1] + 1 if n is not None else True) or len(run) == 150: j.append((run[0], run[-1], s, kind == "loop")); run = []
+            if n is not None: run.append(n)
     return j
 
 def frames():
     if not os.path.exists(f"{OUT}/bundle/index.html"): subprocess.run(["npx", "remotion", "bundle", "src/index.jsx", f"--out-dir={os.path.abspath(OUT)}/bundle", "--log=error"], check=True)
     for a, b, s, loop in jobs():
-        name = f"{'loop' if loop else 'film'}-{s}"; done = f"{OUT}/done-{name}-{a}"
-        if os.path.exists(done): continue
+        name = f"{'loop' if loop else 'film'}-{s}"
         tmp = f"{OUT}/tmp"; subprocess.run(["rm", "-rf", tmp])
         subprocess.run(["npx", "remotion", "render", f"{OUT}/bundle", "Reel", tmp, "--sequence", f"--frames={a}-{b}", "--image-format=jpeg", "--jpeg-quality=96", "--concurrency=4", "--gl=swangle", "--log=error", "--timeout=60000",
                         f'--props={{"sub":{s / SUBS},"loop":{str(loop).lower()}}}', *([f"--browser-executable={BROWSER}"] if BROWSER else [])], check=True)
         os.makedirs(f"{OUT}/{name}", exist_ok=True); got = glob.glob(f"{tmp}/*.jpeg"); assert len(got) == b - a + 1, (name, a, len(got))
         for f in got: os.replace(f, f"{OUT}/{name}/{int(re.findall(r'(\d+)\.jpeg', f)[0]):04d}.jpg")
-        open(done, "w").close(); print(name, a, b, flush=True)
+        print(name, a, b, flush=True)
     print("all frames done", flush=True)
 
 LIN = (np.arange(256) / 255.0) ** 2.2
@@ -67,7 +67,17 @@ def film():
             if n % 300 == 0: print(n, flush=True)
     for name, e in enc: e.stdin.close(); assert e.wait() == 0; print(name, os.path.getsize(f"{OUT}/{name}") // 1000, "kB", flush=True)
 
+def master():
+    from concurrent.futures import ThreadPoolExecutor
+    e = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1350", "-r", str(FPS), "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "8", "-g", "60",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", f"{OUT}/master-4x5.mp4"], stdin=subprocess.PIPE)
+    with ThreadPoolExecutor(3) as pool:
+        for a in range(0, HELD + 1, 60):
+            for x in pool.map(lambda n: picture(n, False)[278:1628].tobytes(), range(a, min(HELD + 1, a + 60))): e.stdin.write(x)
+    e.stdin.close(); assert e.wait() == 0
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     if sys.argv[1] == "frames": frames()
+    elif sys.argv[1] == "master": master()
     else: film()

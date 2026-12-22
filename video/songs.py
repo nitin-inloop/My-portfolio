@@ -10,12 +10,19 @@ from scipy.signal import butter, sosfilt, sosfiltfilt
 from scipy.io import wavfile
 
 NAME = sys.argv[1]
-SHEET = json.load(open("songs/cuts.json"))[NAME]
+SHEETS = json.load(open("songs/cuts.json")); SHEET = SHEETS[NAME]
+if "like" in SHEET: SHEET = {**SHEETS[SHEET["like"]], **SHEET}
 
 # ---------------------------------------------------------------- the effects: music.py, without its own score
 MARK = "# ---------------------------------------------------------------- sound on picture"
 code = subprocess.run(["git", "show", SHEET["effects"] + ":./music.py"], capture_output=True, check=True, text=True).stdout if SHEET.get("effects") else open("music.py").read()
 score, picture = code.split(MARK)
+if SHEET.get("effects"):                                                          # the jobs come in another order now than in that commit
+    row = lambda c: next(l for l in c.split("\n") if l.startswith("JOBS = ")); picture = picture.replace(row(picture), row(open("music.py").read()))
+if SHEET.get("silent"):                                                           # the film from the eye on, without the voice, and with the longer end
+    VOICE_FROM = "# ---------------------------------------------------------------- before the film"
+    a, b = picture.index(VOICE_FROM), picture.index("# ---------------------------------------------------------------- the desk"); picture = picture[:a] + "hit(0.03, 0.75)\n" + picture[b:]
+    score = score.replace('PRE, END = CUES["pre"], CUES["end"]', 'PRE, END = 0.0, CUES["end"] + CUES["hold"]')
 SR_ = 48000
 M = {"__name__": "effects"}
 exec(compile(score, "music.py", "exec"), M)
@@ -24,6 +31,7 @@ M["kicks"].clear()
 if not SHEET.get("bells", 0.6):                                                  # a song with a tune of its own: ours keeps quiet
     for tune in ("bell", "pluck"): M[tune] = lambda f, d=0.6, *a, **k: np.zeros(int(SR_ * d))
 exec(compile(picture, "music.py", "exec"), M)
+if SHEET.get("silent"): del M["speech"]
 SR, N, PRE = M["SR"], M["N"], M.get("PRE", 0.0)
 END = N / SR - PRE
 clock = np.arange(N) / SR - PRE                                               # the film's time, sample by sample
@@ -48,9 +56,6 @@ def lay(src):
         if lead: x[:lead] *= np.linspace(0, 1, lead)[:, None]
         x[-more:] *= np.linspace(1, 0, more)[:, None]
         m = min(len(x), len(out) - a + lead); out[a - lead:a - lead + m] += x[:m] * db(gain)
-    if "ring" in SHEET:                                                       # the last hit is let go into a large room
-        at, beat, beats, gain = SHEET["ring"]; a = int((at * 0.5 + PRE) * SR); b = int(beat * 0.5 * SR); n = int(beats * 0.5 * SR); x = np.zeros((SR * 4, 2)); e = np.ones(n); e[-n // 3:] = np.cos(np.linspace(0, np.pi / 2, len(e[-n // 3:]))) ** 2
-        x[:n] = src[b:b + n] * e[:, None] * db(gain); x += reverb(hp(x, 120), 3.2, 160, 7000, 0.02) * 0.9; m = min(len(x), len(out) - a); out[a:a + m] += x[:m]
     return out[:N]
 
 def closed(x, points):
@@ -71,6 +76,7 @@ def effects():
     return (x * (1 - full) + hp(x, 120) * full) * db(curve(SHEET["effects_level"]))[:, None]
 
 def master():
+    """the last thing is the way out: `fade` says from which second, and how steeply, everything goes down to nothing"""
     s = closed(lay(song()), SHEET["open"]) * db(curve(SHEET["level"]))[:, None]; e = effects()
     lev = np.sqrt(low((e ** 2).mean(1), 12, 2).clip(1e-9)); s *= (1 / (1 + (lev / 0.25) ** 2) ** 0.18)[:, None]       # a hit pushes the song back for a moment
     for at in SHEET["punch"]:                                                 # a card lands: the song catches its breath, then a kick
@@ -79,8 +85,8 @@ def master():
     s = shelf(s, 85, SHEET.get("low_shelf", 0), False)
     mix = (e + s)
     if "under" in M: mix *= db(-8 * M["under"][:N, None])                      # everything makes way for the voice
-    g = np.ones(N); a = int((PRE + END - 0.8) * SR); g[a:] = np.cos(np.linspace(0, np.pi / 2, N - a)) ** 1.2; mix *= g[:, None]
-    lev = np.sqrt(low((mix ** 2).mean(1), 9, 2).clip(1e-9)); mix *= np.where(lev > 0.25, (lev / 0.25) ** -0.3, 1)[:, None]
+    out, bend = SHEET.get("fade", [END - 0.8, 1.2]); g = np.cos(np.clip((clock - out) / (END - 0.03 - out), 0, 1) * np.pi / 2) ** bend
+    lev = np.sqrt(low((mix ** 2).mean(1), 9, 2).clip(1e-9)); mix *= np.where(lev > 0.25, (lev / 0.25) ** -0.3, 1)[:, None] * g[:, None]
     return (mix + M["speech"]()[:N] * M["VOICE"] if "speech" in M else mix), s, e
 
 if __name__ == "__main__":

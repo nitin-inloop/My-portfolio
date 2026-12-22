@@ -1,5 +1,5 @@
 import { AbsoluteFill, Audio, Composition, registerRoot, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { BLACK, END, H, PRE, useFont, W } from "./lib.jsx";
+import { BLACK, END, H, HOLD, PRE, useFont, W } from "./lib.jsx";
 import { Voice } from "./scenes/Voice.jsx";
 import { Hi, Hook, Name, Strips } from "./scenes/Opening.jsx";
 import { Act, Perceive, Reason } from "./scenes/Plates.jsx";
@@ -42,4 +42,4 @@ function Reel({ sub = 0, sound = false, loop = false }) {
   );
 }
 
-registerRoot(() => <Composition id="Reel" component={Reel} width={W} height={H} fps={60} durationInFrames={Math.round((PRE + END) * 60)} defaultProps={{ sub: 0, sound: false, loop: false }} />);
+registerRoot(() => <Composition id="Reel" component={Reel} width={W} height={H} fps={60} durationInFrames={Math.round((PRE + END + HOLD) * 60)} defaultProps={{ sub: 0, sound: false, loop: false }} />);
