@@ -34,15 +34,15 @@ python3 sound.py heavenly contacts.json heavenly.wav                       # or:
 
 `glyphs.json` holds the outlines of the letters that stand as solids; `glyphs.py` takes them out of the font.
 
-## The wall
+## Three cursors
 
-A third film, in `wall/`, about the site itself: eighty blocks, eight across and ten down, are a keyboard on which somebody types nitin.vision, stand up when Enter is pressed and become the site; then its projects, its experience, its achievements and the site on a phone. In the quiet part every block floats somewhere else on its own line of sight, so the words are whole from a single point only. The film is cut hard on the beat, and a shot can go back to an earlier moment of another scene.
+A third film, in `cursors/`, about the site itself: Nitin types "Build my portfolio." and the full stop becomes three agents, Reason, Perceive and Act, after the sentence and the three drawings at the top of the site. Each has a cursor with its name on it, as in a shared design tool. They put the page together on an empty canvas, a board for every project, the jobs on a timeline, the page taken apart in the quiet part, the achievements as posters, the page pulled down to the width of a phone, and Nitin presses Publish.
 
-`pics.js` prints what is on the blocks from `src/data.js` and the site's own pictures, `world.js` holds the scenes, the cameras and the list of shots, `engine.js` draws a frame as the mean of many looks, more of them where something moves quickly. By day three lamps, red, green and blue, make white together and every shadow has a colour; by night the pictures give the light. `site-wide.webp` and `site-phone.webp` are photographs of the site at 840 and 390 points wide. three.js is the one in `dot/node_modules`.
+`kit.js` holds the canvas, the camera, the cursors and the marks of the tool, and makes a frame as the mean of many looks, more of them where something moves quickly. `film.js` holds the scenes, each a function of the beat; words and pictures come from `src/data.js` and the site's own files. `gait.js` is the walking figure of `src/gait.json`. `site-wide.webp` and `site-phone.webp` are photographs of the site at 840 and 390 points wide.
 
 ```
-cd wall
-node shoot.mjs --look day --out sheet --scale .4 --samples 4 --at 0.2,9,45        # single beats, small
-for k in 0 1 2 3; do node shoot.mjs --look night --bpm 115.82 --out night --samples 8 --pages 1 --part $k/4 & done; wait   # every frame that is not there yet
+cd cursors
+node shoot.mjs --look day --out sheet --samples 4 --at 0.2,9,45                   # single beats
+for k in 0 1 2 3; do node shoot.mjs --look night --bpm 115.82 --out night --samples 10 --pages 1 --part $k/4 & done; wait   # every frame that is not there yet
 python3 sound.py cool cool.wav                                                    # or: heavenly, with --look day --bpm 130
 ```

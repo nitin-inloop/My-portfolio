@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import { dress, frame, ready } from "./kit.js"; import { film } from "./film.js";
+const q = new URLSearchParams(location.search); dress(q.get("look") !== "day"); await ready();
+window.shoot = async (b, s, name) => { const [f, n] = await frame(film, b, s, +(q.get("samples") ?? 8)); await fetch("/save/" + name, { method: "POST", body: f }); return n; }; window.ready = true;
+</script>
