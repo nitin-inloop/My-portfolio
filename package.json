@@ -6,16 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
-    "dev:next": "vite --config vite.next.config.js",
-    "build:next": "vite build --config vite.next.config.js"
+    "preview": "vite preview"
   },
   "dependencies": {
     "motion": "^12.43.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-icons": "^5.7.0",
-    "three": "^0.188.0"
+    "react-icons": "^5.7.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
