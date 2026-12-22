@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { FiPause, FiPlay, FiSearch } from "react-icons/fi";
-import { toggleFilms, useMedia, usePlaying } from "./Film.jsx";
+import { toggleFilms, usePlaying } from "./Film.jsx";
 import Heading from "./Heading.jsx";
 import Hero from "./Hero.jsx";
 import later from "./later.jsx";
@@ -12,24 +12,6 @@ const Library = later(() => import("./Library.jsx"));
 const Experience = later(() => import("./Experience.jsx"));
 const Achievements = later(() => import("./Achievements.jsx"));
 const Crossing = later(() => import("./Crossing.jsx"));
-const Oneko = later(() => import("./oneko/Oneko.jsx"));
-
-/* There is no cursor to chase on a phone, so it never downloads them. */
-function Chase() {
-  return useMedia("(min-width: 768px)") && <Oneko />;
-}
-
-function Pets() {
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    try { setOn(localStorage.getItem("oneko-enabled") !== "false"); } catch { /* private mode */ }
-  }, []);
-  const flip = () => {
-    window.dispatchEvent(new CustomEvent("oneko-toggle", { detail: { enabled: !on } }));
-    setOn(!on);
-  };
-  return <button type="button" className="pets" aria-pressed={on} onClick={flip}>{on ? "Send the pets home" : "Call the pets back"}</button>;
-}
 
 function Films() {
   const on = usePlaying();
@@ -48,7 +30,6 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#projects">Skip to projects</a>
-      <Chase />
       <header className="top"><div className="wrap">
         <a className="mark" href="#top">Nitin</a>
         <nav aria-label="Sections">
@@ -77,7 +58,6 @@ export default function App() {
       <footer>
         <span>© <Year /> {profile.name}</span>
         <span>Built in India</span>
-        <Pets />
         <a href="#top">Back to top</a>
       </footer>
     </>
