@@ -33,3 +33,16 @@ python3 sound.py heavenly contacts.json heavenly.wav                       # or:
 ```
 
 `glyphs.json` holds the outlines of the letters that stand as solids; `glyphs.py` takes them out of the font.
+
+## The wall
+
+A third film, in `wall/`, about the site itself: eighty blocks, eight across and ten down, are a keyboard on which somebody types nitin.vision, stand up when Enter is pressed and become the site; then its projects, its experience, its achievements and the site on a phone. In the quiet part every block floats somewhere else on its own line of sight, so the words are whole from a single point only. The film is cut hard on the beat, and a shot can go back to an earlier moment of another scene.
+
+`pics.js` prints what is on the blocks from `src/data.js` and the site's own pictures, `world.js` holds the scenes, the cameras and the list of shots, `engine.js` draws a frame as the mean of many looks, more of them where something moves quickly. By day three lamps, red, green and blue, make white together and every shadow has a colour; by night the pictures give the light. `site-wide.webp` and `site-phone.webp` are photographs of the site at 840 and 390 points wide. three.js is the one in `dot/node_modules`.
+
+```
+cd wall
+node shoot.mjs --look day --out sheet --scale .4 --samples 4 --at 0.2,9,45        # single beats, small
+for k in 0 1 2 3; do node shoot.mjs --look night --bpm 115.82 --out night --samples 8 --pages 1 --part $k/4 & done; wait   # every frame that is not there yet
+python3 sound.py cool cool.wav                                                    # or: heavenly, with --look day --bpm 130
+```

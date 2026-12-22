@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>The wall</title><style>body{margin:0;background:#333}</style><canvas id="c"></canvas>
+<script type="module">
+import { Studio, THREE, uniforms as U } from "./engine.js"; import { draw, files, PW, PH } from "./pics.js"; import { make } from "./world.js";
+const q = new URLSearchParams(location.search), night = q.get("look") === "night", canvas = document.getElementById("c"), img = {};
+document.fonts.add(await new FontFace("Albert", "url(../public/albert-sans.woff2)", { weight: "100 900" }).load());
+const load = async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; }; await Promise.all(files.map(async (f) => (img[f] = await load("../../public" + f)))); const [wide, phone] = await Promise.all(["site-wide.webp", "site-phone.webp"].map(load));
+const studio = new Studio(canvas, { samples: +(q.get("samples") ?? 12), scale: +(q.get("scale") ?? 1) }), pics = draw(night, img), size = PW * PH * 4, data = new Uint8Array(size * pics.list.length);
+pics.list.forEach((c, i) => data.set(c.getContext("2d").getImageData(0, 0, PW, PH).data, i * size)); if (q.get("sheet")) { document.body.replaceChildren(...pics.list.map((c) => { c.style.cssText = "width:240px;margin:6px"; return c; })); }
+const soft = (t) => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.flipY = false; t.needsUpdate = true; return t; }; const arr = soft(new THREE.DataArrayTexture(data, PW, PH, pics.list.length)); arr.format = THREE.RGBAFormat; U.uPics.value = arr;
+U.uWide.value = soft(new THREE.Texture(wide)); U.uPhone.value = soft(new THREE.Texture(phone));
+const sheet = (i, css, view, cols, stops) => { const h = i.height / 2, span = view / h, rows = Math.round(10 / span); return { span, rows, map: pics.map(i, cols, rows), stops: Object.fromEntries(Object.entries(stops).map(([k, v]) => [k, Math.min(v, h - view) / h])) }; };
+const page = { wide: sheet(wide, 840, 1050, 8, { hero: 0, projects: 640, experience: 1196, wins: 1760 }), phone: sheet(phone, 390, 780, 5, { hero: 0, projects: 636, experience: 1770 }) }; const world = make(night, studio, pics, page);
+window.shoot = (b, s, k) => { const t = performance.now(); studio.shoot(world.pose, b, s, k); studio.r.getContext().finish(); return [performance.now() - t, studio.used]; };
+window.save = async (n) => { const b = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.96)); await fetch("/save/" + n, { method: "POST", body: b }); };
+window.studio = studio; window.world = world; window.U = U; window.ready = true;
+</script>
