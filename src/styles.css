@@ -132,7 +132,7 @@ h1 { font-size: clamp(40px, 4.8vw, 66px); line-height: 1; letter-spacing: -.045e
 .rec > a { --tone: color-mix(in srgb, var(--paper), #0b0910 calc(var(--d) * 3.3%)); display: block; color: var(--ink); transition: transform .35s var(--ease); -webkit-touch-callout: none; }
 .rec > a:hover { transform: translateY(-12px); }
 .rec.front > a:hover { transform: translateY(-6px); }
-.rec-tab { display: flex; align-items: center; width: 25%; height: var(--tab, 34px); margin-left: calc(var(--four, 0) * 25%); padding: 2px 26px 0 16px; background: var(--tone, var(--paper)); clip-path: polygon(0 100%, 0 9px, 9px 0, calc(100% - 20px) 0, 100% 100%); font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; transition: background .5s; }
+.rec-tab { display: flex; align-items: center; width: 25%; height: var(--tab, 34px); margin-left: calc(var(--four, 0) * 25%); padding: 2px 22px 0 clamp(9px, calc(var(--w, 760px) * .02), 16px); background: var(--tone, var(--paper)); clip-path: polygon(0 100%, 0 9px, 9px 0, calc(100% - 20px) 0, 100% 100%); font-size: clamp(12.5px, calc(var(--w, 760px) * .0205), 15px); font-weight: 600; letter-spacing: -.01em; white-space: nowrap; transition: background .5s; }
 .rec-body { display: block; padding: 0 var(--edge) var(--edge); background: var(--tone); box-shadow: 0 -14px 34px #0000004d; transition: background .5s; }
 .rec-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: var(--head); padding: 0 6px; }
 /* only the card in front shows its line; the rest are tabs */
@@ -362,6 +362,7 @@ footer button:hover, footer a:hover { color: var(--text); }
   .xp li button span { text-align: left; align-self: start; }
   .edu span:last-child { margin-left: 0; }
   footer .pets { display: none; }
+  .end::before { background: radial-gradient(130% 13% at 100% 60%, #ffcf9459, transparent), radial-gradient(180% 28% at 104% 60%, #c98a7a3d, transparent), var(--bg); }
 }
 @media (max-width: 360px) {
   .drawer .rec-tab { padding-left: 7px; font-size: 11px; letter-spacing: -.02em; }
